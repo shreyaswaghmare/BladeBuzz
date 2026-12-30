@@ -47,17 +47,9 @@ class World:
         return self.mails[before:]
 
     def signup(self, who="901|JUNIOR E GIRLS", email="a@example.com", verify=True, **more):
-        """The athlete signs in."""
-        form = dict(comp="7", bib="1", who=who, email=email, consent="1", minor_consent="1", lang="en") | more
-        return self._finish("/athlete/signup", form, verify)
-
-    def follow(self, code, email, role="parent", verify=True, **more):
-        """A parent or coach follows with the athlete code."""
-        return self._finish("/follow/signup", dict(code=code, email=email, role=role, consent="1", lang="en") | more, verify)
-
-    def _finish(self, path, form, verify):
-        r = self.web.post(path, data={k: v for k, v in form.items() if v is not None})
-        if not verify or r.status_code != 200:
+        form = dict(comp="7", bib="1", who=who, email=email, role="self", consent="1", minor_consent="1", lang="en") | more
+        r = self.web.post("/signup", data={k: v for k, v in form.items() if v is not None}, follow_redirects=True)
+        if not verify or r.status_code != 200 or form.get("me"):
             return r
         token = re.search(r'name="token" value="([^"]+)"', r.text)[1]
         otp = re.search(r"\d{6}", self.post()[-1][1])[0]
@@ -154,80 +146,62 @@ def test_everything_is_deleted_after_the_competition(world):
     assert world.row("SELECT count(*) FROM signups")[0] == 1
     world.now += dt.timedelta(minutes=2)
     world.engine.clean_up(world.now)
-    for table in ("signups", "athletes", "alerts", "outbox"):
+    for table in ("signups", "alerts", "outbox"):
         assert world.row(f"SELECT count(*) FROM {table}")[0] == 0
     with open(world.db.path, "rb") as f:
         assert b"a@example.com" not in f.read()
 
 
-def test_athlete_gets_a_code_on_the_profile_and_in_every_email(world):
+def test_find_shows_the_name_for_a_bib(world):
+    assert "ALPHA Asha" in world.web.post("/find", data=dict(comp="7", bib="01", lang="en")).text
+    assert "No athlete has bib 99" in world.web.post("/find", data=dict(comp="7", bib="99", lang="en")).text
+
+
+def test_follow_many_athletes_with_one_address(world):
     page = world.signup()
-    code = world.row("SELECT code FROM athletes")[0]
-    assert re.fullmatch(r"[A-Z2-9]{6}", code) and code in page.text and "1 of 3" in page.text
-    assert "national association" in page.text
-    assert code in world.welcome[0][1] and "/me/" in world.welcome[0][2]
-    world.source.posted = 3
-    assert f"Athlete code: {code}" in world.step()[0][2]
-
-
-def test_parent_and_coach_need_the_code(world):
-    world.signup()
-    code = world.row("SELECT code FROM athletes")[0]
-    bad = world.web.post("/follow", data=dict(code="WRONG1", lang="en"))
-    assert bad.status_code == 400 and "ALPHA" not in bad.text and "not right" in bad.text
-    assert "ALPHA Asha" in world.web.post("/follow", data=dict(code=f" {code.lower()} ", lang="en")).text
-    page = world.follow(code, "coach@example.com", "coach")
-    assert page.status_code == 200 and code in page.text and "a***" not in page.text  # not the athlete's address
+    assert "ALPHA Asha" in page.text and "/me/" in world.welcome[0][2]
+    me = world.row("SELECT token FROM signups")[0]
+    # From the person's own page there is no second email code, and no parent tick for someone else.
+    for who in ("902|JUNIOR E GIRLS", "903|JUNIOR E GIRLS", "905|MEN", "905|MEN"):
+        page = world.signup(who=who, me=me, role="other", email=None, consent=None, minor_consent=None)
+        assert page.status_code == 200
+    assert all(n in page.text for n in ("ALPHA", "BRAVO", "CHARLIE", "ECHO")) and world.count() == 4
+    world.post()
     world.source.posted = 3
     mails = world.step()
-    assert {m[0] for m in mails} == {"a@example.com", "coach@example.com"} and all(code in m[2] for m in mails)
-    for _ in range(25):
-        last = world.web.post("/follow", data=dict(code="WRONG1", lang="en"))
-    assert "Too many tries" in last.text
+    assert len(mails) == 4 and {m[0] for m in mails} == {"a@example.com"}
 
 
-def test_three_addresses_in_all(world):
+def test_many_people_can_follow_one_athlete(world):
+    for n in range(6):
+        assert world.signup(email=f"f{n}@example.com", role="other", minor_consent=None).status_code == 200
+    world.source.posted = 3
+    assert len(world.step()) == 6
+
+
+def test_a_made_up_page_link_does_not_skip_the_email_check(world):
+    assert world.signup(me="wrong", email=None, verify=False).status_code == 400
+    assert world.count("signups") == 0
+
+
+def test_signing_up_again_changes_nothing(world):
     world.signup()
-    code = world.row("SELECT code FROM athletes")[0]
-    assert world.follow(code, "p1@example.com").status_code == 200
-    late = world.follow(code, "p3@example.com", verify=False)
-    token, otp = re.search(r'name="token" value="([^"]+)"', late.text)[1], re.search(r"\d{6}", world.post()[-1][1])[0]
-    assert world.follow(code, "p2@example.com").status_code == 200
-    assert "already has 3" in world.follow(code, "p4@example.com").text
-    # Someone who asked for a code before the list was full does not get in either.
-    assert "already has 3" in world.web.post("/verify", data=dict(token=token, otp=otp, lang="en")).text
-    assert world.count() == 3
-
-
-def test_only_one_person_can_be_the_athlete(world):
+    world.source.posted = 3
+    assert len(world.step()) == 1
     world.signup()
-    assert "already signed in" in world.signup(email="other@example.com").text
-    code = world.row("SELECT code FROM athletes")[0]
-    assert world.signup().status_code == 200  # the same address: back to the profile
-    assert world.count() == 1 and world.row("SELECT code FROM athletes")[0] == code
+    assert world.count() == 1 and world.step() == []
 
 
-def test_athlete_can_remove_a_follower_and_a_follower_cannot(world):
+def test_stop_one_or_all(world):
     world.signup()
-    code = world.row("SELECT code FROM athletes")[0]
-    world.follow(code, "p@example.com")
-    tokens = {role: world.row("SELECT token FROM signups WHERE role=?", role)[0] for role in ("skater", "parent")}
-    n = world.row("SELECT rowid FROM signups WHERE role='parent'")[0]
-    assert world.web.post(f"/me/{tokens['parent']}/remove", data=dict(n=n)).status_code == 404
-    mine = world.row("SELECT rowid FROM signups WHERE role='skater'")[0]
-    world.web.post(f"/me/{tokens['skater']}/remove", data=dict(n=mine))
-    assert world.count() == 2
-    world.web.post(f"/me/{tokens['skater']}/remove", data=dict(n=n))
-    assert world.count() == 1
-
-
-def test_when_the_athlete_stops_everybody_stops(world):
-    world.signup()
-    code = world.row("SELECT code FROM athletes")[0]
-    world.follow(code, "p@example.com")
-    world.web.post(f"/stop/{world.row('SELECT token FROM signups WHERE role=?', 'skater')[0]}")
-    assert world.count("signups") == world.count("athletes") == 0
-    assert "not right" in world.web.post("/follow", data=dict(code=code, lang="en")).text
+    me = world.row("SELECT token FROM signups")[0]
+    world.signup(who="902|JUNIOR E GIRLS", me=me, role="other")
+    world.signup(who="903|JUNIOR E GIRLS", me=me, role="other")
+    page = world.web.post(f"/stop/{me}", data=dict(lang="en"), follow_redirects=True)
+    assert "ALPHA" not in page.text and "BRAVO" in page.text and world.count() == 2
+    left = world.row("SELECT token FROM signups")[0]
+    assert "data is deleted" in world.web.post(f"/stop/{left}", data=dict(lang="en", all="1")).text
+    assert world.count("signups") == 0
 
 
 def test_consent_rules(world):
@@ -261,7 +235,7 @@ def test_bad_email_address(world, bad):
 def test_stop_link_needs_the_button(world):
     world.signup()
     token = world.row("SELECT token FROM signups")[0]
-    assert "Stop alerts?" in world.web.get(f"/stop/{token}").text
+    assert "Stop alerts for ALPHA Asha?" in world.web.get(f"/stop/{token}").text
     assert world.row("SELECT count(*) FROM signups")[0] == 1
     world.web.post(f"/stop/{token}")
     assert world.row("SELECT count(*) FROM signups")[0] == 0
@@ -281,9 +255,6 @@ def test_admin_needs_password(world):
     assert world.web.get("/admin").status_code == 401
     ok = world.web.get("/admin", auth=("x", "secret"))
     assert "Test Cup" in ok.text
-    world.signup()
-    world.web.post("/admin", auth=("x", "secret"), data=dict(comp="7", bib="1"))
-    assert world.count("athletes") == 0
     world.web.post("/admin", auth=("x", "secret"), data=dict(comp="7", zone="Asia/Tokyo"))
     assert world.row("SELECT zone FROM competitions")[0] == "Asia/Tokyo"
 

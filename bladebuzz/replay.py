@@ -174,10 +174,8 @@ def run_replay(comp_id, folder, step=45) -> bool:
         people = parser.parse_participants(source.participants(0, 0))
         with db.open() as c:
             for p in people:
-                c.execute("INSERT OR IGNORE INTO athletes VALUES(?,?,?,?,?,?)",
-                          (comp_id, p.skater_id, f"C{p.skater_id}", p.bib, p.name, p.category))
                 c.execute("INSERT INTO signups(token,comp,skater_id,bib,name,category,role,lang,email,minor,active,created)"
-                          " VALUES(?,?,?,?,?,?,'coach','en',?,0,1,?)",
+                          " VALUES(?,?,?,?,?,?,'other','en',?,0,1,?)",
                           (f"t{p.skater_id}|{p.category}", comp_id, p.skater_id, p.bib, p.name, p.category,
                            f"{p.skater_id}@replay.invalid", iso(now[0])))
         events = sorted([*source.posted.values(), *source.result_at.values(), *source.start.values()])
@@ -192,7 +190,7 @@ def run_replay(comp_id, folder, step=45) -> bool:
         now[0] = dt.datetime.combine(source.comp.end, dt.time(12), UTC) + dt.timedelta(days=1)
         engine.tick(now[0])
         with db.open() as c:
-            left = sum(c.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in ("signups", "athletes", "alerts", "outbox"))
+            left = sum(c.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in ("signups", "alerts", "outbox"))
 
     # Compare the emails with what really happened.
     got: dict[tuple, list] = {}

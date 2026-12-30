@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block body %}
 <h1>{{ t.terms }}</h1>
-<ul>{% for x in t.terms_body %}<li>{{ x.format(n=cfg.max_followers) }}</li>{% endfor %}</ul>
+<ul>{% for x in t.terms_body %}<li>{{ x }}</li>{% endfor %}</ul>
 <a class="second" href="/?lang={{ lang }}">{{ t.home }}</a>
 {% endblock %}

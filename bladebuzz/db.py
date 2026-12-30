@@ -11,9 +11,6 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS competitions(
   id INTEGER PRIMARY KEY, season INTEGER, name TEXT, start TEXT, end TEXT, country TEXT,
   zone TEXT);
-CREATE TABLE IF NOT EXISTS athletes(
-  comp INTEGER NOT NULL, skater_id INTEGER NOT NULL, code TEXT NOT NULL UNIQUE, bib TEXT, name TEXT,
-  category TEXT, PRIMARY KEY(comp, skater_id));
 CREATE TABLE IF NOT EXISTS signups(
   token TEXT PRIMARY KEY, comp INTEGER NOT NULL, skater_id INTEGER NOT NULL, bib TEXT, name TEXT,
   category TEXT, role TEXT, lang TEXT, email TEXT, minor INTEGER, consent_at TEXT,
@@ -34,12 +31,6 @@ CREATE TABLE IF NOT EXISTS progress(
 CREATE TABLE IF NOT EXISTS hits(key TEXT, at TEXT);
 CREATE TABLE IF NOT EXISTS health(key TEXT PRIMARY KEY, value TEXT);
 """
-ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
-
-
-def new_code() -> str:
-    """An athlete code: easy to read out, hard to guess."""
-    return "".join(secrets.choice(ALPHABET) for _ in range(6))
 
 
 def iso(t: dt.datetime) -> str:
