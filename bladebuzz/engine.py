@@ -46,6 +46,7 @@ class Engine:
                 if is_over(row["end"], now):
                     # alerts and queued emails go with the sign-up (ON DELETE CASCADE)
                     c.execute("DELETE FROM signups WHERE comp=?", (row["id"],))
+                    c.execute("DELETE FROM athletes WHERE comp=?", (row["id"],))
                     c.execute("DELETE FROM progress WHERE comp=?", (row["id"],))
                     self._next.pop(row["id"], None)
                     self.sites.of(row["id"]).forget(row["id"])
@@ -98,7 +99,8 @@ class Engine:
             sent = {}
             for a in c.execute("SELECT a.* FROM alerts a JOIN signups s ON s.token=a.signup WHERE s.comp=?", (cid,)):
                 sent[a["signup"], a["round_key"]] = a
-            for s in c.execute("SELECT * FROM signups WHERE comp=? AND active", (cid,)).fetchall():
+            for s in c.execute("SELECT s.*, a.code FROM signups s JOIN athletes a USING(comp, skater_id)"
+                               " WHERE comp=? AND active", (cid,)).fetchall():
                 if loaded is None:
                     mine = lanes.get(s["skater_id"], [])
                 elif s["category"] in loaded:
@@ -167,5 +169,5 @@ class Engine:
 
     def _send(self, c, comp, s, kind, template, race, me, eta, now, soon=False):
         stop = f"{self.cfg.base_url}/stop/{s['token']}"
-        subject, body = messages.race_email(template, s, comp, race, me, eta, now, stop, soon)
+        subject, body = messages.race_email(template, s, comp, race, me, eta, now, self.cfg.base_url, soon)
         queue(c, now, kind, s["email"], subject, body, s["token"], stop)

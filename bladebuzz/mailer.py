@@ -14,7 +14,7 @@ from .db import iso
 log = logging.getLogger("bladebuzz.mail")
 
 # kind: (priority, minutes the email stays useful)
-KINDS = {"otp": (0, 10), "skates": (1, 15), "heat": (2, 180), "change": (2, 60), "result": (3, 360)}
+KINDS = {"otp": (0, 10), "skates": (1, 15), "heat": (2, 180), "welcome": (2, 180), "change": (2, 60), "result": (3, 360)}
 
 
 def queue(c, now, kind, to_addr, subject, body, signup=None, stop_url=None):

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>{{ s.name }}</h1>
+<p>{{ t.bib }} {{ s.bib }}<br>{{ s.category }}<br>{{ s.comp_name }}</p>
+<section class="card"><span>{{ t.your_code }}<strong class="code">{{ s.code }}</strong>
+{{ t.share_help.format(name=s.name, n=cfg.max_followers) }}
+{% if s.role == "skater" %}<a class="button" href="{{ share }}" target="_blank" rel="noopener noreferrer">{{ t.share }}</a>{% endif %}</span></section>
+<h2>{{ t.people.format(used=people|length, n=cfg.max_followers) }}</h2>
+<ul class="people">
+{% for p in people %}<li><span>{{ t[p.role] }}{% if p.token == s.token %} ({{ t.this_is_you }}){% endif %}{% if s.role == "skater" or p.token == s.token %}<small>{{ mask(p.email) }}</small>{% endif %}</span>
+{% if s.role == "skater" and p.role != "skater" %}<form method="post" action="/me/{{ s.token }}/remove"><input type="hidden" name="lang" value="{{ lang }}"><input type="hidden" name="n" value="{{ p.n }}"><button class="small">{{ t.remove }}</button></form>{% endif %}</li>{% endfor %}
+</ul>
+<h2>{{ t.what }}</h2>
+<ul>{% for x in t.done_list %}<li>{{ x }}</li>{% endfor %}</ul>
+<p>{{ t.done_spam }}</p>
+<a class="second" href="/stop/{{ s.token }}?lang={{ lang }}">{{ t.stop_link }}</a>
+{% endblock %}

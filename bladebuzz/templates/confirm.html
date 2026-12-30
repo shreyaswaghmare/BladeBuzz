@@ -3,29 +3,32 @@
 {% block body %}
 <h1>{{ t.is_this }}</h1>
 {% if error %}<p class="error" role="alert">{{ t[error] }}</p>{% endif %}
-<form method="post" action="/signup">
-  {% for k in ("lang", "comp", "code", "bib") %}<input type="hidden" name="{{ k }}" value="{{ lang if k == 'lang' else form[k] }}">{% endfor %}
+<form method="post" action="{{ action }}">
+  <input type="hidden" name="lang" value="{{ lang }}">
+  {% for k in ("comp", "code", "bib") if form[k] %}<input type="hidden" name="{{ k }}" value="{{ form[k] }}">{% endfor %}
   {% for p in people %}
   <label class="card">
-    <input type="radio" name="who" value="{{ p.skater_id }}|{{ p.category }}" required{% if people|length == 1 %} checked{% endif %}>
-    <span><strong>{{ p.name }}</strong>{{ t.bib }} {{ p.bib }}<br>{{ p.category }}<br>{{ comp.name }}</span>
+    {% if ask_role %}{% else %}<input type="radio" name="who" value="{{ p.skater_id }}|{{ p.category }}" required{% if people|length == 1 %} checked{% endif %}>{% endif %}
+    <span><strong>{{ p.name }}</strong>{{ t.bib }} {{ p.bib }}<br>{{ p.category }}<br>{{ comp_name }}</span>
   </label>
   {% endfor %}
+  {% if ask_role %}
   <fieldset><legend>{{ t.who }}</legend>
-    {% for r in ("skater", "parent", "coach") %}<label class="line"><input type="radio" name="role" value="{{ r }}" required{% if form.role == r %} checked{% endif %}> {{ t[r] }}</label>{% endfor %}
+    {% for r in ("parent", "coach") %}<label class="line"><input type="radio" name="role" value="{{ r }}" required{% if form.role == r %} checked{% endif %}> {{ t[r] }}</label>{% endfor %}
   </fieldset>
+  {% endif %}
   <label for="email">{{ t.email }}</label>
   <input id="email" name="email" type="email" required autocomplete="email" maxlength="254" value="{{ form.email or '' }}">
-  {% if ask_year.values()|select|list %}
+  {% if ask_year %}
   <label for="year">{{ t.birth_year }}</label>
   <input id="year" name="birth_year" inputmode="numeric" pattern="(19|20)[0-9][0-9]" maxlength="4" value="{{ form.birth_year or '' }}" aria-describedby="year-help"{% if people|length == 1 %} required{% endif %}>
   <small id="year-help">{{ t.birth_help }}</small>
   {% endif %}
   <label class="line"><input type="checkbox" name="consent" value="1" required> <span>{{ t.consent }} <a href="/terms?lang={{ lang }}" target="_blank">{{ t.terms }}</a></span></label>
-  {% if minor.values()|select|list %}
+  {% if ask_minor %}
   <label class="line"><input type="checkbox" name="minor_consent" value="1"{% if people|length == 1 %} required{% endif %}> <span>{{ t.minor }}</span></label>
   {% endif %}
   <button>{{ t.send_code }}</button>
-  <a class="second" href="/?lang={{ lang }}">{{ t.back }}</a>
+  <a class="second" href="/{{ 'follow' if ask_role else 'athlete' }}?lang={{ lang }}">{{ t.back }}</a>
 </form>
 {% endblock %}

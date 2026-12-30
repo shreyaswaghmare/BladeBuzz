@@ -1,9 +1,0 @@
-{% extends "base.html" %}
-{% block langs %}{% endblock %}
-{% block body %}
-<h1>{{ t.done }}</h1>
-<p>{{ t.done_help.format(email=s.email, name=s.name, comp=comp.name) }}</p>
-<ul>{% for x in t.done_list %}<li>{{ x }}</li>{% endfor %}</ul>
-<p>{{ t.done_spam }}</p>
-<a class="second" href="/?lang={{ lang }}">{{ t.another }}</a>
-{% endblock %}

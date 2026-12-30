@@ -27,7 +27,6 @@ class World:
         self.engine = Engine(self.db, self.sites, self.cfg)
         self.engine.refresh_competitions(self.now)
         self.web = create_app(self.db, self.sites, self.cfg, lambda: self.now).test_client()
-        self.code = self.row("SELECT code FROM competitions")[0]
 
     def row(self, sql, *a):
         with self.db.open() as c:
@@ -48,14 +47,26 @@ class World:
         return self.mails[before:]
 
     def signup(self, who="901|JUNIOR E GIRLS", email="a@example.com", verify=True, **more):
-        form = dict(comp="7", code=self.code, bib="1", who=who, email=email, role="parent", consent="1",
-                    minor_consent="1", lang="en") | more
-        r = self.web.post("/signup", data={k: v for k, v in form.items() if v is not None})
+        """The athlete signs in."""
+        form = dict(comp="7", bib="1", who=who, email=email, consent="1", minor_consent="1", lang="en") | more
+        return self._finish("/athlete/signup", form, verify)
+
+    def follow(self, code, email, role="parent", verify=True, **more):
+        """A parent or coach follows with the athlete code."""
+        return self._finish("/follow/signup", dict(code=code, email=email, role=role, consent="1", lang="en") | more, verify)
+
+    def _finish(self, path, form, verify):
+        r = self.web.post(path, data={k: v for k, v in form.items() if v is not None})
         if not verify or r.status_code != 200:
             return r
         token = re.search(r'name="token" value="([^"]+)"', r.text)[1]
         otp = re.search(r"\d{6}", self.post()[-1][1])[0]
-        return self.web.post("/verify", data={"token": token, "otp": otp, "lang": form["lang"]})
+        r = self.web.post("/verify", data={"token": token, "otp": otp, "lang": form["lang"]}, follow_redirects=True)
+        self.welcome = self.post()
+        return r
+
+    def count(self, table="signups WHERE active"):
+        return self.row(f"SELECT count(*) FROM {table}")[0]
 
 
 @pytest.fixture
@@ -143,22 +154,79 @@ def test_everything_is_deleted_after_the_competition(world):
     assert world.row("SELECT count(*) FROM signups")[0] == 1
     world.now += dt.timedelta(minutes=2)
     world.engine.clean_up(world.now)
-    for table in ("signups", "alerts", "outbox"):
+    for table in ("signups", "athletes", "alerts", "outbox"):
         assert world.row(f"SELECT count(*) FROM {table}")[0] == 0
     with open(world.db.path, "rb") as f:
         assert b"a@example.com" not in f.read()
 
 
-def test_code_is_needed_to_see_a_name(world):
-    bad = world.web.post("/find", data=dict(comp="7", code="WRONG1", bib="1", lang="en"))
-    assert bad.status_code == 400 and "ALPHA" not in bad.text
-    good = world.web.post("/find", data=dict(comp="7", code=world.code.lower(), bib="1", lang="en"))
-    assert "ALPHA Asha" in good.text and "minor_consent" in good.text
-    assert "No skater has bib 99" in world.web.post(
-        "/find", data=dict(comp="7", code=world.code, bib="99", lang="en")).text
+def test_athlete_gets_a_code_on_the_profile_and_in_every_email(world):
+    page = world.signup()
+    code = world.row("SELECT code FROM athletes")[0]
+    assert re.fullmatch(r"[A-Z2-9]{6}", code) and code in page.text and "1 of 3" in page.text
+    assert code in world.welcome[0][1] and "/me/" in world.welcome[0][2]
+    world.source.posted = 3
+    assert f"Athlete code: {code}" in world.step()[0][2]
+
+
+def test_parent_and_coach_need_the_code(world):
+    world.signup()
+    code = world.row("SELECT code FROM athletes")[0]
+    bad = world.web.post("/follow", data=dict(code="WRONG1", lang="en"))
+    assert bad.status_code == 400 and "ALPHA" not in bad.text and "not right" in bad.text
+    assert "ALPHA Asha" in world.web.post("/follow", data=dict(code=f" {code.lower()} ", lang="en")).text
+    page = world.follow(code, "coach@example.com", "coach")
+    assert page.status_code == 200 and code in page.text and "a***" not in page.text  # not the athlete's address
+    world.source.posted = 3
+    mails = world.step()
+    assert {m[0] for m in mails} == {"a@example.com", "coach@example.com"} and all(code in m[2] for m in mails)
     for _ in range(25):
-        last = world.web.post("/find", data=dict(comp="7", code="WRONG1", bib="1", lang="en"))
+        last = world.web.post("/follow", data=dict(code="WRONG1", lang="en"))
     assert "Too many tries" in last.text
+
+
+def test_three_addresses_in_all(world):
+    world.signup()
+    code = world.row("SELECT code FROM athletes")[0]
+    assert world.follow(code, "p1@example.com").status_code == 200
+    late = world.follow(code, "p3@example.com", verify=False)
+    token, otp = re.search(r'name="token" value="([^"]+)"', late.text)[1], re.search(r"\d{6}", world.post()[-1][1])[0]
+    assert world.follow(code, "p2@example.com").status_code == 200
+    assert "already has 3" in world.follow(code, "p4@example.com").text
+    # Someone who asked for a code before the list was full does not get in either.
+    assert "already has 3" in world.web.post("/verify", data=dict(token=token, otp=otp, lang="en")).text
+    assert world.count() == 3
+
+
+def test_only_one_person_can_be_the_athlete(world):
+    world.signup()
+    assert "already signed in" in world.signup(email="other@example.com").text
+    code = world.row("SELECT code FROM athletes")[0]
+    assert world.signup().status_code == 200  # the same address: back to the profile
+    assert world.count() == 1 and world.row("SELECT code FROM athletes")[0] == code
+
+
+def test_athlete_can_remove_a_follower_and_a_follower_cannot(world):
+    world.signup()
+    code = world.row("SELECT code FROM athletes")[0]
+    world.follow(code, "p@example.com")
+    tokens = {role: world.row("SELECT token FROM signups WHERE role=?", role)[0] for role in ("skater", "parent")}
+    n = world.row("SELECT rowid FROM signups WHERE role='parent'")[0]
+    assert world.web.post(f"/me/{tokens['parent']}/remove", data=dict(n=n)).status_code == 404
+    mine = world.row("SELECT rowid FROM signups WHERE role='skater'")[0]
+    world.web.post(f"/me/{tokens['skater']}/remove", data=dict(n=mine))
+    assert world.count() == 2
+    world.web.post(f"/me/{tokens['skater']}/remove", data=dict(n=n))
+    assert world.count() == 1
+
+
+def test_when_the_athlete_stops_everybody_stops(world):
+    world.signup()
+    code = world.row("SELECT code FROM athletes")[0]
+    world.follow(code, "p@example.com")
+    world.web.post(f"/stop/{world.row('SELECT token FROM signups WHERE role=?', 'skater')[0]}")
+    assert world.count("signups") == world.count("athletes") == 0
+    assert "not right" in world.web.post("/follow", data=dict(code=code, lang="en")).text
 
 
 def test_consent_rules(world):
@@ -171,14 +239,6 @@ def test_consent_rules(world):
     assert world.signup(who="907|MEN", minor_consent=None, birth_year="1990").status_code == 200
     today = dt.date(2026, 12, 26)
     assert is_minor(18, "", today) is None and is_minor(18, "2008", today) and not is_minor(18, "2007", today)
-
-
-def test_at_most_three_followers(world):
-    for n in range(3):
-        assert world.signup(email=f"f{n}@example.com").status_code == 200
-    assert "already has 3" in world.signup(email="f4@example.com").text
-    assert world.signup(email="f1@example.com").status_code == 200  # again: replaces, does not add
-    assert world.row("SELECT count(*) FROM signups WHERE active")[0] == 3
 
 
 def test_email_code_wrong_and_expired(world):
@@ -219,7 +279,10 @@ def test_hindi(world):
 def test_admin_needs_password(world):
     assert world.web.get("/admin").status_code == 401
     ok = world.web.get("/admin", auth=("x", "secret"))
-    assert world.code in ok.text
+    assert "Test Cup" in ok.text
+    world.signup()
+    world.web.post("/admin", auth=("x", "secret"), data=dict(comp="7", bib="1"))
+    assert world.count("athletes") == 0
     world.web.post("/admin", auth=("x", "secret"), data=dict(comp="7", zone="Asia/Tokyo"))
     assert world.row("SELECT zone FROM competitions")[0] == "Asia/Tokyo"
 
@@ -228,7 +291,7 @@ def test_daily_limit_and_retry(world):
     world.signup()
     world.source.posted = 3
     world.engine.tick(world.now)
-    world.cfg.daily_emails = 1  # the code email already used it
+    world.cfg.daily_emails = 2  # the code and the welcome email already used it
     assert world.post() == []
     world.cfg.daily_emails = 450
 

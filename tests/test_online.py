@@ -44,7 +44,7 @@ def test_whole_way_from_signup_to_result(tmp_path):
     comp = w.row("SELECT * FROM competitions WHERE id=1000009")
     assert comp["zone"] == "Europe/Amsterdam"
     assert w.row("SELECT count(*) FROM competitions WHERE name LIKE 'Old%'")[0] == 0
-    form = dict(comp="1000009", code=comp["code"], who="11|Group A")
+    form = dict(comp="1000009", who="11|Group A")
     assert "birth_year" in w.signup(**form).text  # this site shows no ages
     assert w.signup(**form, birth_year="2015").status_code == 200
     assert w.step() == []

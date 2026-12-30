@@ -5,11 +5,15 @@
 <p>Emails in the last 24 hours: <strong>{{ sent }}</strong> of {{ cfg.daily_emails }}. Waiting: {{ waiting }}.</p>
 {% for c in comps %}
 <section class="card"><span><strong>{{ c.name }}</strong>
-{{ c.start }} to {{ c.end }}<br>Code: <code>{{ c.code }}</code><br>Sign-ups: {{ counts.get(c.id, 0) }}<br>
+{{ c.start }} to {{ c.end }}<br>Sign-ups: {{ counts.get(c.id, 0) }}<br>
 Last read: {{ health.get("read %d"|format(c.id), "not yet") }}
 <form method="post"><input type="hidden" name="comp" value="{{ c.id }}">
 <label for="z{{ c.id }}">Time zone{% if not c.zone %} (please choose){% endif %}</label>
 <select id="z{{ c.id }}" name="zone"><option></option>{% for z in zones %}<option{% if z == c.zone %} selected{% endif %}>{{ z }}</option>{% endfor %}</select>
-<button>Save</button></form></span></section>
+<button>Save</button></form>
+<form method="post"><input type="hidden" name="comp" value="{{ c.id }}">
+<label for="b{{ c.id }}">Reset an athlete by bib number</label><input id="b{{ c.id }}" name="bib" required>
+<small>Use this if the wrong person signed in as an athlete. It deletes the code and everyone who follows.</small>
+<button>Reset</button></form></span></section>
 {% else %}<p>No open competitions.</p>{% endfor %}
 {% endblock %}

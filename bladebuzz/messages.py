@@ -9,44 +9,63 @@ LANGS = {"en": "English", "hi": "हिन्दी"}
 
 TEXT = {
     "en": {
+        "i_athlete": "I am the athlete",
+        "i_athlete_help": "Sign in with your bib number. You get your alerts and your own athlete code.",
+        "i_follow": "I am a parent or coach",
+        "i_follow_help": "Follow an athlete with their athlete code.",
+        "athlete_title": "Athlete sign-in",
+        "follow_title": "Follow an athlete",
+        "your_code": "Athlete code",
+        "share_help": "Share this code with a parent or coach. They need it to follow {name}. At most {n} email addresses can get these alerts, including the athlete's.",
+        "share": "Share on WhatsApp",
+        "share_text": "Follow {name}'s races on BladeBuzz. Athlete code: {code}. {url}",
+        "people": "Who gets the alerts ({used} of {n})",
+        "this_is_you": "you",
+        "remove": "Remove",
+        "what": "What you will get",
+        "stop_link": "Stop alerts and delete my data",
+        "stop_all": "This also ends the athlete code and the alerts of everyone who follows {name}.",
+        "e_taken": "This athlete has already signed in with another email address. Use the athlete code to follow them.",
+        "s_welcome": "Your alerts for {name} are on. Athlete code: {code}",
+        "code_line": "Athlete code: {code}",
+        "code_share": "A parent or coach can use it to follow {name} at {url}",
+        "profile_line": "Profile page:",
         "tagline": "Heat, lane and race alerts by email for short track skaters",
         "competition": "Competition", "choose": "Choose a competition",
-        "code": "Competition code", "code_help": "Your coach or organiser gives you this code.",
+        "code": "Athlete code", "code_help": "The athlete finds this code on their profile page and in every email.",
         "bib": "Bib number", "next": "Next",
         "none": "No competition is open for sign-up right now.",
-        "is_this": "Is this the right skater?", "category": "Category", "back": "No, go back",
-        "who": "I am", "skater": "The skater", "parent": "A parent or guardian", "coach": "A coach",
+        "is_this": "Is this the right athlete?", "category": "Category", "back": "No, go back",
+        "who": "I am a", "skater": "Athlete", "parent": "Parent or guardian", "coach": "Coach",
         "email": "Email address",
-        "birth_year": "Skater's birth year", "birth_help": "The site does not show whether the skater is under 18. We use this once and do not store it.",
-        "consent": "I agree to the terms. BladeBuzz may email me about this skater's races until the competition ends.",
-        "minor": "This skater is under 18. I am the parent or guardian, or the parent or guardian has agreed to these alerts.",
+        "birth_year": "Athlete's birth year", "birth_help": "The results site does not show whether the athlete is under 18. We use this once and do not store it.",
+        "consent": "I agree to the terms. BladeBuzz may email me about this athlete's races until the competition ends.",
+        "minor": "This athlete is under 18. A parent or guardian has agreed to these alerts, and to sharing the athlete code with a parent or coach.",
         "terms": "Terms and privacy", "send_code": "Yes, email me a code",
         "check": "Check your email", "check_help": "We sent a 6 digit code to {email}. It works for 10 minutes.",
-        "otp": "6 digit code", "confirm": "Start alerts",
-        "done": "Alerts are on", "done_help": "We will email {email} about {name}'s races at {comp}.",
+        "otp": "6 digit code", "confirm": "Continue",
         "done_list": ["When a heat list is posted: heat, lane and skaters", "If the heat or lane changes",
                       "About 15 minutes before the race: wear your skates", "After the race: result and next round"],
         "done_spam": "Check your spam folder if you do not see our emails.",
-        "another": "Follow another skater",
         "stop_title": "Stop alerts?", "stop_help": "We will stop emailing you about {name} and delete your data.",
         "stop": "Stop and delete my data", "stopped": "Alerts are off and your data is deleted.",
         "home": "Home",
-        "e_code": "That competition code is not right.", "e_bib": "No skater has bib {bib} at this competition.",
-        "e_list": "The list of skaters is not posted yet. Please try again later.",
+        "e_code": "That athlete code is not right.", "e_bib": "No athlete has bib {bib} at this competition.",
+        "e_list": "The list of athletes is not posted yet. Please try again later.",
         "e_email": "Please enter a valid email address.", "e_consent": "Please tick the box to agree.",
-        "e_minor": "A parent or guardian must agree for a skater under 18.",
-        "e_year": "Please enter the skater's birth year.",
-        "e_full": "This skater already has {n} people following. That is the most allowed.",
+        "e_minor": "A parent or guardian must agree for an athlete under 18.",
+        "e_year": "Please enter the athlete's birth year.",
+        "e_full": "This athlete already has {n} email addresses. That is the most allowed.",
         "e_otp": "That code is not right.", "e_expired": "That code no longer works. Please sign up again.",
         "e_many": "Too many tries. Please wait a while and try again.",
         "e_site": "We cannot reach the results site right now. Please try again in a few minutes.",
         "e_form": "Please fill in the form again.",
         "terms_body": [
             "BladeBuzz is a free, private test. It is not run by the competition or the results site.",
-            "We store your email address, your language, whether you are a skater, parent or coach, and the skater you follow. We use them only to send race alerts.",
+            "We store your email address, your language, whether you are the athlete, a parent or a coach, and the athlete you follow. We use them only to send race alerts.",
             "Your consent ends with the competition. We then delete your email address and everything else you gave us. You can stop earlier with the link in every email.",
-            "For a skater under 18, a parent or guardian must agree.",
-            "Up to {n} people can follow one skater.",
+            "For an athlete under 18, a parent or guardian must agree.",
+            "Each athlete has an athlete code for the competition. A parent or coach needs it to follow them. At most {n} email addresses can get one athlete's alerts, including the athlete's own.",
             "Race times are estimates and emails can be late or fail. Always listen to the announcer and check the official lists. BladeBuzz is not responsible for a missed race.",
             "Race information comes from shorttracklive.info and shorttrackonline.info.",
         ],
@@ -71,44 +90,63 @@ TEXT = {
         "QF": "Quarter-final", "SF": "Semi-final", "F": "Final", "FA": "Final A", "FB": "Final B",
     },
     "hi": {
+        "i_athlete": "मैं खिलाड़ी हूँ",
+        "i_athlete_help": "अपने बिब नंबर से साइन-इन करें। आपको सूचनाएँ और अपना एथलीट कोड मिलेगा।",
+        "i_follow": "मैं माता-पिता या कोच हूँ",
+        "i_follow_help": "एथलीट कोड से खिलाड़ी को फ़ॉलो करें।",
+        "athlete_title": "खिलाड़ी साइन-इन",
+        "follow_title": "खिलाड़ी को फ़ॉलो करें",
+        "your_code": "एथलीट कोड",
+        "share_help": "यह कोड माता-पिता या कोच को दें। {name} को फ़ॉलो करने के लिए यह ज़रूरी है। खिलाड़ी को मिलाकर ज़्यादा से ज़्यादा {n} ईमेल पतों पर सूचनाएँ जा सकती हैं।",
+        "share": "WhatsApp पर साझा करें",
+        "share_text": "BladeBuzz पर {name} की रेस फ़ॉलो करें। एथलीट कोड: {code}। {url}",
+        "people": "सूचनाएँ किसे मिलती हैं ({n} में से {used})",
+        "this_is_you": "आप",
+        "remove": "हटाएँ",
+        "what": "आपको क्या मिलेगा",
+        "stop_link": "सूचनाएँ बंद करें और मेरा डेटा हटाएँ",
+        "stop_all": "इससे एथलीट कोड और {name} को फ़ॉलो करने वाले सभी लोगों की सूचनाएँ भी बंद हो जाएँगी।",
+        "e_taken": "यह खिलाड़ी किसी और ईमेल पते से साइन-इन कर चुका है। फ़ॉलो करने के लिए एथलीट कोड डालें।",
+        "s_welcome": "{name} की सूचनाएँ चालू हैं। एथलीट कोड: {code}",
+        "code_line": "एथलीट कोड: {code}",
+        "code_share": "माता-पिता या कोच इससे {name} को यहाँ फ़ॉलो कर सकते हैं: {url}",
+        "profile_line": "प्रोफ़ाइल पेज:",
         "tagline": "शॉर्ट ट्रैक स्केटर्स के लिए हीट, लेन और रेस की सूचना ईमेल पर",
         "competition": "प्रतियोगिता", "choose": "प्रतियोगिता चुनें",
-        "code": "प्रतियोगिता कोड", "code_help": "यह कोड आपके कोच या आयोजक से मिलेगा।",
+        "code": "एथलीट कोड", "code_help": "खिलाड़ी को यह कोड अपने प्रोफ़ाइल पेज और हर ईमेल में मिलेगा।",
         "bib": "बिब नंबर", "next": "आगे",
         "none": "अभी कोई प्रतियोगिता साइन-अप के लिए खुली नहीं है।",
-        "is_this": "क्या यही स्केटर है?", "category": "वर्ग", "back": "नहीं, वापस जाएँ",
-        "who": "मैं हूँ", "skater": "स्केटर", "parent": "माता-पिता या अभिभावक", "coach": "कोच",
+        "is_this": "क्या यही खिलाड़ी है?", "category": "वर्ग", "back": "नहीं, वापस जाएँ",
+        "who": "मैं हूँ", "skater": "खिलाड़ी", "parent": "माता-पिता या अभिभावक", "coach": "कोच",
         "email": "ईमेल पता",
-        "birth_year": "स्केटर का जन्म वर्ष", "birth_help": "साइट से पता नहीं चलता कि स्केटर 18 से कम उम्र का है या नहीं। हम इसे एक बार देखते हैं, सहेजते नहीं।",
-        "consent": "मैं शर्तों से सहमत हूँ। प्रतियोगिता खत्म होने तक BladeBuzz मुझे इस स्केटर की रेस के ईमेल भेज सकता है।",
-        "minor": "यह स्केटर 18 साल से कम उम्र का है। मैं माता-पिता या अभिभावक हूँ, या उन्होंने इन सूचनाओं के लिए सहमति दी है।",
+        "birth_year": "खिलाड़ी का जन्म वर्ष", "birth_help": "साइट से पता नहीं चलता कि खिलाड़ी 18 से कम उम्र का है या नहीं। हम इसे एक बार देखते हैं, सहेजते नहीं।",
+        "consent": "मैं शर्तों से सहमत हूँ। प्रतियोगिता खत्म होने तक BladeBuzz मुझे इस खिलाड़ी की रेस के ईमेल भेज सकता है।",
+        "minor": "यह खिलाड़ी 18 साल से कम उम्र का है। माता-पिता या अभिभावक ने इन सूचनाओं और एथलीट कोड साझा करने की सहमति दी है।",
         "terms": "शर्तें और गोपनीयता", "send_code": "हाँ, मुझे ईमेल पर कोड भेजें",
         "check": "अपना ईमेल देखें", "check_help": "हमने {email} पर 6 अंकों का कोड भेजा है। यह 10 मिनट तक चलेगा।",
-        "otp": "6 अंकों का कोड", "confirm": "सूचनाएँ शुरू करें",
-        "done": "सूचनाएँ चालू हैं", "done_help": "{comp} में {name} की रेस के बारे में हम {email} पर ईमेल भेजेंगे।",
+        "otp": "6 अंकों का कोड", "confirm": "आगे बढ़ें",
         "done_list": ["हीट लिस्ट आने पर: हीट, लेन और स्केटर्स", "हीट या लेन बदलने पर",
                       "रेस से लगभग 15 मिनट पहले: स्केट्स पहन लें", "रेस के बाद: नतीजा और अगला राउंड"],
         "done_spam": "ईमेल न दिखे तो स्पैम फ़ोल्डर देखें।",
-        "another": "किसी और स्केटर को जोड़ें",
         "stop_title": "सूचनाएँ बंद करें?", "stop_help": "हम {name} के बारे में ईमेल भेजना बंद कर देंगे और आपका डेटा हटा देंगे।",
         "stop": "बंद करें और मेरा डेटा हटाएँ", "stopped": "सूचनाएँ बंद हैं और आपका डेटा हटा दिया गया है।",
         "home": "होम",
-        "e_code": "प्रतियोगिता कोड सही नहीं है।", "e_bib": "इस प्रतियोगिता में बिब {bib} वाला कोई स्केटर नहीं है।",
-        "e_list": "स्केटर्स की सूची अभी नहीं आई है। कृपया बाद में कोशिश करें।",
+        "e_code": "एथलीट कोड सही नहीं है।", "e_bib": "इस प्रतियोगिता में बिब {bib} वाला कोई खिलाड़ी नहीं है।",
+        "e_list": "खिलाड़ियों की सूची अभी नहीं आई है। कृपया बाद में कोशिश करें।",
         "e_email": "कृपया सही ईमेल पता लिखें।", "e_consent": "कृपया सहमति के लिए बॉक्स पर टिक करें।",
-        "e_minor": "18 साल से कम उम्र के स्केटर के लिए माता-पिता या अभिभावक की सहमति ज़रूरी है।",
-        "e_year": "कृपया स्केटर का जन्म वर्ष लिखें।",
-        "e_full": "इस स्केटर को पहले से {n} लोग फ़ॉलो कर रहे हैं। इससे ज़्यादा की अनुमति नहीं है।",
+        "e_minor": "18 साल से कम उम्र के खिलाड़ी के लिए माता-पिता या अभिभावक की सहमति ज़रूरी है।",
+        "e_year": "कृपया खिलाड़ी का जन्म वर्ष लिखें।",
+        "e_full": "इस खिलाड़ी के लिए पहले से {n} ईमेल पते जुड़े हैं। इससे ज़्यादा की अनुमति नहीं है।",
         "e_otp": "कोड सही नहीं है।", "e_expired": "यह कोड अब काम नहीं करेगा। कृपया फिर से साइन-अप करें।",
         "e_many": "बहुत बार कोशिश हो गई। कृपया थोड़ी देर बाद फिर कोशिश करें।",
         "e_site": "अभी रिज़ल्ट साइट नहीं खुल रही है। कृपया कुछ मिनट बाद कोशिश करें।",
         "e_form": "कृपया फ़ॉर्म फिर से भरें।",
         "terms_body": [
             "BladeBuzz एक मुफ़्त, निजी परीक्षण है। इसे प्रतियोगिता या रिज़ल्ट साइट नहीं चलाती।",
-            "हम आपका ईमेल पता, भाषा, आप स्केटर, माता-पिता या कोच हैं, और आप किस स्केटर को फ़ॉलो करते हैं, यह सहेजते हैं। इनका उपयोग सिर्फ़ रेस की सूचना भेजने के लिए होता है।",
+            "हम आपका ईमेल पता, भाषा, आप खिलाड़ी, माता-पिता या कोच हैं, और आप किस खिलाड़ी को फ़ॉलो करते हैं, यह सहेजते हैं। इनका उपयोग सिर्फ़ रेस की सूचना भेजने के लिए होता है।",
             "आपकी सहमति प्रतियोगिता के साथ खत्म हो जाती है। तब हम आपका ईमेल पता और आपकी दी हुई सारी जानकारी हटा देते हैं। हर ईमेल में दिए लिंक से आप पहले भी बंद कर सकते हैं।",
-            "18 साल से कम उम्र के स्केटर के लिए माता-पिता या अभिभावक की सहमति ज़रूरी है।",
-            "एक स्केटर को ज़्यादा से ज़्यादा {n} लोग फ़ॉलो कर सकते हैं।",
+            "18 साल से कम उम्र के खिलाड़ी के लिए माता-पिता या अभिभावक की सहमति ज़रूरी है।",
+            "हर खिलाड़ी का प्रतियोगिता के लिए एक एथलीट कोड होता है। फ़ॉलो करने के लिए माता-पिता या कोच को यह कोड चाहिए। खिलाड़ी को मिलाकर ज़्यादा से ज़्यादा {n} ईमेल पतों पर सूचनाएँ जा सकती हैं।",
             "रेस का समय अनुमान है और ईमेल देर से आ सकता है या नहीं भी आ सकता। हमेशा अनाउंसर को सुनें और आधिकारिक सूची देखें। रेस छूटने के लिए BladeBuzz ज़िम्मेदार नहीं है।",
             "रेस की जानकारी shorttracklive.info और shorttrackonline.info से आती है।",
         ],
@@ -162,6 +200,20 @@ def otp_email(lang, otp):
     return t["s_otp"].format(otp=otp), t["b_otp"].format(otp=otp)
 
 
+def footer(s, code, base_url):
+    """Every email ends with the athlete code, the profile page and the stop link."""
+    t = words(s["lang"])
+    return ["", "--", t["code_line"].format(code=code),
+            t["code_share"].format(name=s["name"], url=f"{base_url}/follow"), "",
+            t["profile_line"], f"{base_url}/me/{s['token']}", "", t["stop_line"], f"{base_url}/stop/{s['token']}"]
+
+
+def welcome_email(s, comp, code, base_url):
+    t = words(s["lang"])
+    lines = [comp["name"], "", t["what"] + ":", *(f"- {x}" for x in t["done_list"]), *footer(s, code, base_url)]
+    return t["s_welcome"].format(name=s["name"], code=code), "\n".join(lines) + "\n"
+
+
 def when(eta, now, zone, lang) -> str | None:
     if eta is None:
         return None
@@ -177,7 +229,7 @@ def when(eta, now, zone, lang) -> str | None:
     return f"{clock:%H:%M}" if clock.date() == today else f"{clock:%d.%m.%Y %H:%M}"
 
 
-def race_email(template, s, comp, race, me, eta, now: dt.datetime, stop_url, soon=False):
+def race_email(template, s, comp, race, me, eta, now: dt.datetime, base_url, soon=False):
     lang, name = s["lang"], s["name"]
     t = words(lang)
     result = template.startswith("result")
@@ -213,5 +265,5 @@ def race_email(template, s, comp, race, me, eta, now: dt.datetime, stop_url, soo
             mark = "  " + t["you"].format(name=name) if e is me else ""
             lines.append(f"{t['l_lane']} {e.lane or '?'}: {e.name} ({t['l_bib']} {e.bib}){mark}")
         lines += ["", t["estimate"]]
-    lines += ["", "--", "BladeBuzz", t["stop_line"], stop_url]
+    lines += footer(s, s["code"], base_url)
     return subject, "\n".join(lines) + "\n"

@@ -10,7 +10,10 @@ from contextlib import contextmanager
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS competitions(
   id INTEGER PRIMARY KEY, season INTEGER, name TEXT, start TEXT, end TEXT, country TEXT,
-  zone TEXT, code TEXT NOT NULL);
+  zone TEXT);
+CREATE TABLE IF NOT EXISTS athletes(
+  comp INTEGER NOT NULL, skater_id INTEGER NOT NULL, code TEXT NOT NULL UNIQUE, bib TEXT, name TEXT,
+  category TEXT, PRIMARY KEY(comp, skater_id));
 CREATE TABLE IF NOT EXISTS signups(
   token TEXT PRIMARY KEY, comp INTEGER NOT NULL, skater_id INTEGER NOT NULL, bib TEXT, name TEXT,
   category TEXT, role TEXT, lang TEXT, email TEXT, minor INTEGER, consent_at TEXT,
@@ -32,6 +35,11 @@ CREATE TABLE IF NOT EXISTS hits(key TEXT, at TEXT);
 CREATE TABLE IF NOT EXISTS health(key TEXT PRIMARY KEY, value TEXT);
 """
 ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+
+
+def new_code() -> str:
+    """An athlete code: easy to read out, hard to guess."""
+    return "".join(secrets.choice(ALPHABET) for _ in range(6))
 
 
 def iso(t: dt.datetime) -> str:
@@ -73,13 +81,12 @@ class Database:
     def save_competitions(self, comps, zones):
         with self.open() as c:
             for x in comps:
-                code = "".join(secrets.choice(ALPHABET) for _ in range(6))
                 c.execute(
-                    """INSERT INTO competitions VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET
+                    """INSERT INTO competitions VALUES(?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET
                     season=excluded.season, name=excluded.name, start=excluded.start, end=excluded.end,
                     country=excluded.country""",
                     (x.id, x.season, x.name, x.start.isoformat(), x.end.isoformat(), x.country,
-                     zones.get(x.country), code))
+                     zones.get(x.country)))
 
     def too_many(self, key: str, limit: int, minutes: int, now: dt.datetime) -> bool:
         """Counts a try and says whether it is over the limit. Keeps a hash, not the address."""

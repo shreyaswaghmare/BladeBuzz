@@ -2,7 +2,7 @@
 {% block body %}
 {% if s %}
 <h1>{{ t.stop_title }}</h1>
-<p>{{ t.stop_help.format(name=s.name) }}</p>
+<p>{{ t.stop_help.format(name=s.name) }}{% if s.role == 'skater' %} {{ t.stop_all.format(name=s.name) }}{% endif %}</p>
 <form method="post"><input type="hidden" name="lang" value="{{ lang }}"><button>{{ t.stop }}</button></form>
 {% else %}<h1>{{ t.stopped }}</h1><a class="second" href="/?lang={{ lang }}">{{ t.home }}</a>{% endif %}
 {% endblock %}
