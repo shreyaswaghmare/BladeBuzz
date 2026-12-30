@@ -71,10 +71,11 @@ class Race:
     distance: str
     qualifiers: str
     entries: list[Entry] = field(default_factory=list)
+    key: str = ""
 
     @property
     def round_key(self) -> str:
-        return f"{self.distance_no}|{self.category}|{self.round}|{self.distance}"
+        return self.key or f"{self.distance_no}|{self.category}|{self.round}|{self.distance}"
 
     @property
     def done(self) -> bool:

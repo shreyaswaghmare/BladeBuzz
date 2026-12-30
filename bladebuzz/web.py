@@ -11,7 +11,7 @@ from zoneinfo import available_timezones
 from flask import Flask, Response, abort, redirect, render_template, request
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-from . import messages, parser
+from . import messages
 from .db import iso, parse_iso
 from .engine import is_over
 from .mailer import queue
@@ -33,7 +33,7 @@ def is_minor(age: int | None, birth_year: str, today: dt.date) -> bool | None:
     return today.year - int(birth_year) <= 18
 
 
-def create_app(db, source, cfg, clock):
+def create_app(db, sites, cfg, clock):
     app = Flask(__name__)
     app.config["MAX_CONTENT_LENGTH"] = 20_000
     if cfg.trust_proxy:
@@ -77,7 +77,7 @@ def create_app(db, source, cfg, clock):
     def participants(comp):
         now, old = clock(), start_lists.get(comp["id"])
         if not old or not dt.timedelta() <= now - old[0] < dt.timedelta(minutes=10):
-            people = parser.parse_participants(source.participants(comp["id"], comp["season"]))
+            people = sites.of(comp["id"]).participants(comp)
             old = start_lists[comp["id"]] = (now, people)
         if not old[1]:
             raise Problem("e_list")

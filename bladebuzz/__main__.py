@@ -12,7 +12,7 @@ from .config import Config
 from .db import Database
 from .engine import Engine
 from .mailer import FileTransport, SmtpTransport, deliver
-from .source import LiveSource
+from .source import LiveSource, Sites
 from .timing import UTC
 
 
@@ -43,8 +43,8 @@ def main():
 
     from .web import create_app
     cfg = Config()
-    db, source = Database(cfg.data_dir), LiveSource()
-    engine = Engine(db, source, cfg)
+    db, sites = Database(cfg.data_dir), Sites()
+    engine = Engine(db, sites, cfg)
     if cfg.smtp_user and cfg.smtp_password:
         transport = SmtpTransport(cfg)
     else:
@@ -65,7 +65,7 @@ def main():
     threading.Thread(target=forever, args=(lambda: engine.tick(clock()), 5), daemon=True).start()
     threading.Thread(target=forever, args=(lambda: deliver(db, transport, clock(), cfg.daily_emails), 2),
                      daemon=True).start()
-    run_server(create_app(db, source, cfg, clock), host=args.host, port=args.port, threads=8)
+    run_server(create_app(db, sites, cfg, clock), host=args.host, port=args.port, threads=8)
 
 
 if __name__ == "__main__":

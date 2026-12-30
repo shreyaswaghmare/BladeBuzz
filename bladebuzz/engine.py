@@ -2,11 +2,10 @@
 from __future__ import annotations
 
 import datetime as dt
-import hashlib
 import logging
 from zoneinfo import ZoneInfo
 
-from . import messages, parser
+from . import messages
 from .db import iso, parse_iso
 from .mailer import queue
 from .source import SiteError
@@ -22,26 +21,23 @@ def is_over(end: str, now: dt.datetime) -> bool:
 
 
 class Engine:
-    def __init__(self, db, source, cfg):
-        self.db, self.source, self.cfg = db, source, cfg
-        self._parsed = {}   # (comp, what) -> (hash, parsed page)
-        self._schedule = {}  # comp -> (read at, plan, categories)
-        self._next = {}      # comp -> when to look again
-        self._listed = None
-
-    def _parse(self, key, html, fn):
-        digest = hashlib.sha1(html.encode()).digest()
-        old = self._parsed.get(key)
-        if not old or old[0] != digest:
-            old = self._parsed[key] = (digest, fn(html))
-        return old[1]
+    def __init__(self, db, sites, cfg):
+        self.db, self.sites, self.cfg = db, sites, cfg
+        self._next = {}    # comp -> when to look again
+        self._listed = {}  # site -> when its competitions were read
 
     # -- housekeeping ------------------------------------------------------
     def refresh_competitions(self, now):
-        if self._listed and now - self._listed < dt.timedelta(hours=6):
-            return
-        self.db.save_competitions(parser.parse_competitions(self.source.home()), ZONES)
-        self._listed = now
+        for site in self.sites.all:
+            if now < self._listed.get(site.name, now):
+                continue
+            try:
+                found = [c for c in site.competitions() if not is_over(c.end.isoformat(), now)]
+                self.db.save_competitions(found, ZONES)
+                self._listed[site.name] = now + dt.timedelta(hours=6)
+            except SiteError as e:
+                log.warning("could not list %s: %s", site.name, e)
+                self._listed[site.name] = now + dt.timedelta(minutes=5)
 
     def clean_up(self, now):
         """Consent ends with the competition: delete everything about its people."""
@@ -51,10 +47,8 @@ class Engine:
                     # alerts and queued emails go with the sign-up (ON DELETE CASCADE)
                     c.execute("DELETE FROM signups WHERE comp=?", (row["id"],))
                     c.execute("DELETE FROM progress WHERE comp=?", (row["id"],))
-                    for cache in (self._schedule, self._next):
-                        cache.pop(row["id"], None)
-                    for key in [k for k in self._parsed if k[0] == row["id"]]:
-                        del self._parsed[key]
+                    self._next.pop(row["id"], None)
+                    self.sites.of(row["id"]).forget(row["id"])
             c.execute("DELETE FROM hits WHERE at < ?", (iso(now - dt.timedelta(hours=1)),))
             c.execute("DELETE FROM signups WHERE NOT active AND created < ?",
                       (iso(now - dt.timedelta(hours=1)),))
@@ -62,10 +56,7 @@ class Engine:
     # -- watching ----------------------------------------------------------
     def tick(self, now):
         self.clean_up(now)
-        try:
-            self.refresh_competitions(now)
-        except SiteError as e:
-            log.warning("could not list competitions: %s", e)
+        self.refresh_competitions(now)
         with self.db.open() as c:
             comps = c.execute(
                 "SELECT * FROM competitions k WHERE start <= ? AND EXISTS"
@@ -90,52 +81,31 @@ class Engine:
                 return dt.timedelta(minutes=5)
         return dt.timedelta(seconds=self.cfg.poll_seconds)
 
-    def _get_schedule(self, comp, now):
-        old = self._schedule.get(comp["id"])
-        if old and now - old[0] < dt.timedelta(minutes=5):
-            return old
-        try:
-            html = self.source.schedule(comp["id"], comp["season"])
-        except SiteError:
-            if old:
-                return old
-            raise
-        plan = build_plan(parser.parse_schedule(html))
-        self._schedule[comp["id"]] = (now, plan, parser.parse_categories(html))
-        return self._schedule[comp["id"]]
-
     def watch(self, comp, now):
-        cid, season = comp["id"], comp["season"]
-        _, plan, categories = self._get_schedule(comp, now)
+        cid = comp["id"]
         with self.db.open() as c:
             followed = {r[0] for r in c.execute(
                 "SELECT DISTINCT category FROM signups WHERE comp=? AND active", (cid,))}
-        races, loaded = [], set()
-        for name in sorted(followed & categories.keys()):
-            try:
-                html = self.source.category(cid, season, *categories[name])
-                races += self._parse((cid, name), html, parser.parse_races)
-                loaded.add(name)
-            except SiteError as e:  # one bad page must not stop the others
-                log.warning("competition %s, one category: %s", cid, e)
-        try:
-            live = self._parse((cid, "live"), self.source.live(cid, season), parser.parse_races)
-        except SiteError:
-            live = []
+        blocks, races, loaded = self.sites.of(cid).read(comp, followed, now)
+        plan = build_plan(blocks)
         # Alerts are decided after all pages are read, so the time is the time now.
         with self.db.open() as c:
-            progress = self._progress(c, comp, plan, races + live, now)
+            progress = self._progress(c, comp, plan, races, now)
             lanes = {}  # skater -> their races
             for race in races:
                 for e in race.entries:
-                    lanes.setdefault((race.category, e.skater_id), []).append((race, e))
+                    lanes.setdefault(e.skater_id, []).append((race, e))
             sent = {}
             for a in c.execute("SELECT a.* FROM alerts a JOIN signups s ON s.token=a.signup WHERE s.comp=?", (cid,)):
                 sent[a["signup"], a["round_key"]] = a
             for s in c.execute("SELECT * FROM signups WHERE comp=? AND active", (cid,)).fetchall():
-                if s["category"] in loaded:
-                    mine = lanes.get((s["category"], s["skater_id"]), [])
-                    self._alert(c, comp, s, mine, sent, plan, progress, now)
+                if loaded is None:
+                    mine = lanes.get(s["skater_id"], [])
+                elif s["category"] in loaded:
+                    mine = [x for x in lanes.get(s["skater_id"], []) if x[0].category == s["category"]]
+                else:
+                    continue
+                self._alert(c, comp, s, mine, sent, plan, progress, now)
 
     def _progress(self, c, comp, plan, races, now):
         cid = comp["id"]

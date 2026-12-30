@@ -48,7 +48,7 @@ TEXT = {
             "For a skater under 18, a parent or guardian must agree.",
             "Up to {n} people can follow one skater.",
             "Race times are estimates and emails can be late or fail. Always listen to the announcer and check the official lists. BladeBuzz is not responsible for a missed race.",
-            "Race information comes from shorttracklive.info.",
+            "Race information comes from shorttracklive.info and shorttrackonline.info.",
         ],
         # emails
         "s_otp": "{otp} is your BladeBuzz code", "b_otp": "Your BladeBuzz code is {otp}.\n\nIt works for 10 minutes. If you did not ask for it, ignore this email.",
@@ -67,7 +67,7 @@ TEXT = {
         "no_next": "The site shows no next round for {name} right now. If there is one, we will email you the heat and lane.",
         "stop_line": "Stop these alerts and delete my data:",
         "no start": "did not start", "no finish": "did not finish", "penalty": "penalty",
-        "HEATS": "Heats", "QUARTER-FINAL": "Quarter-final", "SEMI-FINAL": "Semi-final", "FINAL": "Final",
+        "HEATS": "Heats", "QUARTER-FINAL": "Quarter-final", "SEMI-FINAL": "Semi-final", "FINAL": "Final", "SUPER FINAL": "Super final", "group": "group {n}", "?": "yes",
         "QF": "Quarter-final", "SF": "Semi-final", "F": "Final", "FA": "Final A", "FB": "Final B",
     },
     "hi": {
@@ -110,7 +110,7 @@ TEXT = {
             "18 साल से कम उम्र के स्केटर के लिए माता-पिता या अभिभावक की सहमति ज़रूरी है।",
             "एक स्केटर को ज़्यादा से ज़्यादा {n} लोग फ़ॉलो कर सकते हैं।",
             "रेस का समय अनुमान है और ईमेल देर से आ सकता है या नहीं भी आ सकता। हमेशा अनाउंसर को सुनें और आधिकारिक सूची देखें। रेस छूटने के लिए BladeBuzz ज़िम्मेदार नहीं है।",
-            "रेस की जानकारी shorttracklive.info से आती है।",
+            "रेस की जानकारी shorttracklive.info और shorttrackonline.info से आती है।",
         ],
         "s_otp": "आपका BladeBuzz कोड {otp} है", "b_otp": "आपका BladeBuzz कोड {otp} है।\n\nयह 10 मिनट तक चलेगा। अगर आपने यह कोड नहीं माँगा, तो इस ईमेल को अनदेखा करें।",
         "s_heat": "हीट {heat}, लेन {lane}: {round}, {distance}", "s_heat_soon": "स्केट्स पहन लें! हीट {heat}, लेन {lane}: {round}, {distance}",
@@ -128,7 +128,7 @@ TEXT = {
         "no_next": "साइट पर अभी {name} का अगला राउंड नहीं दिख रहा है। अगर होगा, तो हम हीट और लेन ईमेल करेंगे।",
         "stop_line": "ये सूचनाएँ बंद करने और मेरा डेटा हटाने के लिए:",
         "no start": "रेस शुरू नहीं की", "no finish": "रेस पूरी नहीं की", "penalty": "पेनल्टी",
-        "HEATS": "हीट्स", "QUARTER-FINAL": "क्वार्टर-फ़ाइनल", "SEMI-FINAL": "सेमी-फ़ाइनल", "FINAL": "फ़ाइनल",
+        "HEATS": "हीट्स", "QUARTER-FINAL": "क्वार्टर-फ़ाइनल", "SEMI-FINAL": "सेमी-फ़ाइनल", "FINAL": "फ़ाइनल", "SUPER FINAL": "सुपर फ़ाइनल", "group": "ग्रुप {n}", "?": "हाँ",
         "QF": "क्वार्टर-फ़ाइनल", "SF": "सेमी-फ़ाइनल", "F": "फ़ाइनल", "FA": "फ़ाइनल A", "FB": "फ़ाइनल B",
     },
 }
@@ -142,6 +142,8 @@ def round_name(raw: str, lang: str) -> str:
     t = words(lang)
     if raw in t:
         return t[raw]
+    if m := re.fullmatch(r"(.+) \(Group (\w+)\)", raw):
+        return f"{round_name(m[1], lang)}, {t['group'].format(n=m[2])}"
     if m := re.fullmatch(r"FINAL ([A-Z])", raw):
         return f"{t['FINAL']} {m[1]}"
     return raw  # a round we do not know yet: show it as the site does
@@ -203,7 +205,7 @@ def race_email(template, s, comp, race, me, eta, now: dt.datetime, stop_url, soo
     if result:
         if me.qualified:
             lines.append(t["next_round"].format(round=round_name(me.qualified, lang)))
-        elif not race.round.startswith("FINAL"):
+        elif "FINAL" not in race.round.replace("-FINAL", ""):
             lines.append(t["no_next"].format(name=name))
     else:
         lines.append(t["l_skaters"] + ":")

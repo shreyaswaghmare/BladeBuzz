@@ -11,6 +11,7 @@ from bladebuzz.db import Database, iso
 from bladebuzz.engine import Engine
 from bladebuzz.mailer import deliver
 from bladebuzz.replay import run_replay
+from bladebuzz.source import LiveSite, Sites
 from bladebuzz.timing import UTC, Progress, build_plan, estimate
 from bladebuzz.web import create_app, is_minor
 
@@ -22,9 +23,10 @@ class World:
         self.now = START - dt.timedelta(hours=2)
         self.cfg = Config(data_dir=str(tmp), admin_password="secret", base_url="http://localhost")
         self.db, self.source, self.mails = Database(str(tmp)), fakesite.FakeSource(), []
-        self.engine = Engine(self.db, self.source, self.cfg)
+        self.sites = Sites(LiveSite(self.source))
+        self.engine = Engine(self.db, self.sites, self.cfg)
         self.engine.refresh_competitions(self.now)
-        self.web = create_app(self.db, self.source, self.cfg, lambda: self.now).test_client()
+        self.web = create_app(self.db, self.sites, self.cfg, lambda: self.now).test_client()
         self.code = self.row("SELECT code FROM competitions")[0]
 
     def row(self, sql, *a):

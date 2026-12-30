@@ -17,7 +17,7 @@ UTC = dt.timezone.utc
 # (USA, Canada, Australia...) the organiser picks the zone on the admin page.
 ZONES = {
     "ind": "Asia/Kolkata", "hun": "Europe/Budapest", "pol": "Europe/Warsaw", "svk": "Europe/Bratislava",
-    "cze": "Europe/Prague", "aut": "Europe/Vienna", "ger": "Europe/Berlin", "ned": "Europe/Amsterdam",
+    "cze": "Europe/Prague", "aut": "Europe/Vienna", "ger": "Europe/Berlin", "ned": "Europe/Amsterdam", "lux": "Europe/Luxembourg",
     "bel": "Europe/Brussels", "fra": "Europe/Paris", "ita": "Europe/Rome", "gbr": "Europe/London",
     "nor": "Europe/Oslo", "swe": "Europe/Stockholm", "fin": "Europe/Helsinki", "den": "Europe/Copenhagen",
     "lat": "Europe/Riga", "ltu": "Europe/Vilnius", "est": "Europe/Tallinn", "ukr": "Europe/Kyiv",
@@ -38,7 +38,7 @@ class Slot:
 
 
 def _long_break(b: Block) -> bool:
-    return b.first is None and any(w in b.label.lower() for w in ("lunch", "award", "ceremony", "dinner", "break"))
+    return b.first is None and any(w in b.label.lower() for w in ("lunch", "award", "ceremon", "dinner", "break", "pause", "pauze", "prijsuitreiking", "siegerehrung"))
 
 
 def _minutes(b: Block) -> list[float]:
@@ -47,7 +47,7 @@ def _minutes(b: Block) -> list[float]:
     if _long_break(b):
         return [45.0]
     label = b.label.lower()
-    return [10.0] if "resurf" in label else [0.0]
+    return [10.0] if any(w in label for w in ("resurf", "ice res", "ijsverz", "eis")) else [0.0]
 
 
 def build_plan(blocks: list[Block]) -> dict[int, Slot]:
@@ -68,6 +68,8 @@ def build_plan(blocks: list[Block]) -> dict[int, Slot]:
         for b, off in zip(items, offsets):
             if b.time:
                 clock = b.time.hour * 60 + b.time.minute
+                if anchors and off == anchors[-1][0] and clock > anchors[-1][1]:
+                    anchors.pop()  # "9:00 Registration" before "10:15 first race"
                 if not anchors or (clock > anchors[-1][1] and off > anchors[-1][0]):
                     anchors.append((off, clock))
         if not anchors:

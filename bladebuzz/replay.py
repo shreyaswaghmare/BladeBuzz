@@ -19,6 +19,7 @@ from .config import Config
 from .db import Database, iso
 from .engine import Engine
 from .mailer import deliver
+from .source import LiveSite, Sites
 from .timing import UTC, ZONES, build_plan
 
 ROW = re.compile(r"(?s)<tr\b.*?</tr>")
@@ -167,7 +168,7 @@ def run_replay(comp_id, folder, step=45) -> bool:
     with tempfile.TemporaryDirectory(dir="/dev/shm" if os.path.isdir("/dev/shm") else None) as tmp:
         cfg = Config(data_dir=tmp, base_url="http://localhost", poll_seconds=step)
         db, mail = Database(tmp), Collect(lambda: now[0])
-        engine = Engine(db, source, cfg)
+        engine = Engine(db, Sites(LiveSite(source)), cfg)
         now[0] = min(source.posted.values()) - 5 * minute
         engine.refresh_competitions(now[0])
         people = parser.parse_participants(source.participants(0, 0))
