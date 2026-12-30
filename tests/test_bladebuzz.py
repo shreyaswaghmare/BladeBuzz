@@ -164,6 +164,7 @@ def test_athlete_gets_a_code_on_the_profile_and_in_every_email(world):
     page = world.signup()
     code = world.row("SELECT code FROM athletes")[0]
     assert re.fullmatch(r"[A-Z2-9]{6}", code) and code in page.text and "1 of 3" in page.text
+    assert "national association" in page.text
     assert code in world.welcome[0][1] and "/me/" in world.welcome[0][2]
     world.source.posted = 3
     assert f"Athlete code: {code}" in world.step()[0][2]

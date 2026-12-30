@@ -4,6 +4,7 @@
 <p>{{ t.bib }} {{ s.bib }}<br>{{ s.category }}<br>{{ s.comp_name }}</p>
 <section class="card"><span>{{ t.your_code }}<strong class="code">{{ s.code }}</strong>
 {{ t.share_help.format(name=s.name, n=cfg.max_followers) }}
+<small class="note">{{ t.code_note }}</small>
 {% if s.role == "skater" %}<a class="button" href="{{ share }}" target="_blank" rel="noopener noreferrer">{{ t.share }}</a>{% endif %}</span></section>
 <h2>{{ t.people.format(used=people|length, n=cfg.max_followers) }}</h2>
 <ul class="people">

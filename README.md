@@ -60,5 +60,6 @@ Saved pages hold real names, many of them children's. They stay in `replay/`, wh
 - The results sites are [shorttracklive.info](https://shorttracklive.info) and [shorttrackonline.info](https://shorttrackonline.info). BladeBuzz reads them about as often as a few open browser tabs would. Ask the owners before real use.
 - shorttrackonline.info shows no ages, so the athlete's birth year is asked there. It is not stored.
 - Relay teams get no alerts yet.
+- Athlete codes are created automatically and nobody checks who signs in. Later they are to be validated with the state or national association.
 - The site prints times only for blocks of races, so the 15 minute alert is an estimate that follows the latest finished race.
 - For countries with several time zones, choose the zone on `/admin`.
