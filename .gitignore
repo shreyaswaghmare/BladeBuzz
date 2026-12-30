@@ -1,0 +1,7 @@
+__pycache__/
+.venv/
+.pytest_cache/
+# Real start lists contain children's names: never commit them.
+/data/
+/replay/
+.env

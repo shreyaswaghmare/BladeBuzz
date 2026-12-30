@@ -1,0 +1,24 @@
+:root { --ink:#10233a; --soft:#52667d; --line:#c5d3e0; --ice:#eef5fa; --card:#fff; --go:#0b5cad; --bad:#a3191f; color-scheme:light dark; }
+@media (prefers-color-scheme:dark) { :root { --ink:#e8f0f7; --soft:#a5b8ca; --line:#3a5068; --ice:#0e1a27; --card:#172738; --go:#2f7fd0; --bad:#ff9a9a; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--ice); color:var(--ink); font:17px/1.5 system-ui,"Noto Sans Devanagari",sans-serif; }
+header,main,footer { max-width:480px; margin:auto; padding:16px 20px; }
+header { display:flex; justify-content:space-between; align-items:center; }
+.brand { font-size:22px; text-decoration:none; color:var(--ink); font-weight:400; }
+nav a { padding:8px 10px; color:var(--soft); text-decoration:none; border-radius:8px; }
+nav a[aria-current] { color:var(--ink); font-weight:600; background:var(--card); }
+h1 { font-size:26px; line-height:1.25; margin:12px 0 20px; text-wrap:balance; }
+label,legend { display:block; font-weight:600; margin:18px 0 6px; padding:0; }
+input:not([type=radio],[type=checkbox]),select { width:100%; min-height:48px; padding:10px 12px; font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:10px; }
+input[type=radio],input[type=checkbox] { width:20px; height:20px; margin:3px 0 0; flex:none; accent-color:var(--go); }
+fieldset { border:0; margin:0; padding:0; }
+small { display:block; color:var(--soft); margin-top:4px; }
+.line { display:flex; gap:12px; font-weight:400; margin:12px 0; }
+.card { display:flex; gap:12px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; font-weight:400; margin:0 0 12px; }
+.card span { flex:1; min-width:0; } .card strong { display:block; font-size:20px; }
+button { width:100%; min-height:50px; margin-top:24px; font:600 17px system-ui,sans-serif; color:#fff; background:#0b5cad; border:0; border-radius:10px; cursor:pointer; }
+.second { display:block; text-align:center; padding:14px; }
+a { color:var(--go); } :focus-visible { outline:3px solid var(--go); outline-offset:2px; }
+.error { color:var(--bad); font-weight:600; border:1px solid; border-radius:10px; padding:12px; }
+.otp { font-size:26px !important; letter-spacing:.3em; }
+li { margin:8px 0; } footer { font-size:15px; }
