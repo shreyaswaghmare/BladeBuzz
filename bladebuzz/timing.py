@@ -104,7 +104,7 @@ class Progress:
     """The latest finished race, and when we saw its result."""
     race: int
     seen: dt.datetime
-    exact: bool  # False when the race was already over the first time we looked
+    exact: bool  # False when it may have ended long before: first look, or many results posted at once
 
 
 def estimate(plan: dict[int, Slot], race: int, now: dt.datetime, zone: str | None,
@@ -115,9 +115,10 @@ def estimate(plan: dict[int, Slot], race: int, now: dt.datetime, zone: str | Non
         return None
     planned = slot.start.replace(tzinfo=ZoneInfo(zone)).astimezone(UTC) if zone else None
     last = plan.get(progress.race) if progress else None
-    if last and last.start.date() == slot.start.date() and last.order < slot.order \
-            and (progress.exact or planned is None):
+    if last and last.start.date() == slot.start.date() and last.order < slot.order:
         eta = progress.seen + (slot.start - last.end)
+        if planned and not progress.exact:
+            eta = min(eta, planned)  # rather warn too early than too late
         if planned and last.break_id != slot.break_id:
             eta = max(eta, planned)  # nobody races before the printed time after lunch
         return max(eta, now)

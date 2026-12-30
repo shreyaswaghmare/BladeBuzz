@@ -118,9 +118,10 @@ class Engine:
         best = max(done, key=lambda n: plan[n].order, default=None)
         if best is not None and (not old or old["race"] not in plan
                                  or plan[best].order > plan[old["race"]].order):
-            c.execute("INSERT OR REPLACE INTO progress VALUES(?,?,?,?)",
-                      (cid, best, iso(now), int(old is not None)))
-            return Progress(best, now, old is not None)
+            jump = plan[best].order - plan[old["race"]].order if old and old["race"] in plan else 1
+            exact = old is not None and jump < 3
+            c.execute("INSERT OR REPLACE INTO progress VALUES(?,?,?,?)", (cid, best, iso(now), int(exact)))
+            return Progress(best, now, exact)
         if old is None:
             # Remember that we were here before the first race, so that its result counts as fresh.
             c.execute("INSERT INTO progress VALUES(?,?,?,0)", (cid, -1, iso(now)))
@@ -128,12 +129,17 @@ class Engine:
 
     def _alert(self, c, comp, s, mine, sent, plan, progress, now):
         first_look = not s["seen"]
+        keys = set()
         for race, me in mine:
-            old = sent.get((s["token"], race.round_key))
+            key = race.round_key
+            while key in keys:  # two races in one round
+                key += "#"
+            keys.add(key)
+            old = sent.get((s["token"], key))
             outcome = f"{me.place}|{me.time}|{me.status}" if me.done else None
             if old is None:
                 c.execute("INSERT INTO alerts(signup,round_key,race,heat,lane) VALUES(?,?,?,?,?)",
-                          (s["token"], race.round_key, race.number, race.heat, me.lane))
+                          (s["token"], key, race.number, race.heat, me.lane))
             skates = bool(old and old["skates"])
             eta = estimate(plan, race.number, now, comp["zone"], progress)
             soon = eta is not None and eta - now <= dt.timedelta(minutes=self.cfg.warn_minutes)
@@ -148,7 +154,7 @@ class Engine:
                     else:
                         column = "pending"  # may still be typed in: send when it stays the same
                     c.execute(f"UPDATE alerts SET {column}=? WHERE signup=? AND round_key=?",
-                              (outcome, s["token"], race.round_key))
+                              (outcome, s["token"], key))
                 continue
 
             moved = old and (old["race"], old["heat"], old["lane"]) != (race.number, race.heat, me.lane)
@@ -157,11 +163,11 @@ class Engine:
                 self._send(c, comp, s, "change" if moved else "heat", "change" if moved else "heat",
                            race, me, eta, now, soon=soon)
                 c.execute("UPDATE alerts SET race=?, heat=?, lane=?, skates=? WHERE signup=? AND round_key=?",
-                          (race.number, race.heat, me.lane, int(skates or soon), s["token"], race.round_key))
+                          (race.number, race.heat, me.lane, int(skates or soon), s["token"], key))
             elif soon and not skates:
                 self._send(c, comp, s, "skates", "skates", race, me, eta, now)
                 c.execute("UPDATE alerts SET skates=1 WHERE signup=? AND round_key=?",
-                          (s["token"], race.round_key))
+                          (s["token"], key))
         if first_look:
             c.execute("UPDATE signups SET seen=1 WHERE token=?", (s["token"],))
 

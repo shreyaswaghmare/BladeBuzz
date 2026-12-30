@@ -6,7 +6,7 @@ from test_bladebuzz import World
 
 from bladebuzz import parser_online as online
 from bladebuzz.source import LiveSite, OnlineSite, SiteError, Sites
-from bladebuzz.timing import UTC, build_plan
+from bladebuzz.timing import UTC, Progress, build_plan, estimate
 
 
 @pytest.mark.parametrize("text, start, end", [
@@ -56,6 +56,21 @@ def test_whole_way_from_signup_to_result(tmp_path):
     w.step()
     subject, body = w.step()[0][1:]
     assert subject == "Result: place 1, Semi-final, 500 m" and "Next round: Final" in body
+
+
+def test_merged_groups_are_a_change_not_a_new_race():
+    a, b = (online.Link(f"compresult.php?comp=9&cat=1&dist=4&round=5&g1={g}&g2={g}", 1) for g in (1, 2))
+    assert a.key == b.key
+
+
+def test_many_results_at_once_do_not_delay_the_warning():
+    blocks, _ = online.parse_program(fakeonline.program(3))
+    plan = build_plan(blocks)
+    planned = plan[2].start.replace(tzinfo=UTC) - dt.timedelta(hours=1)
+    late = planned + dt.timedelta(minutes=-1)  # the result of race 1 was posted long after it ended
+    after = estimate(plan, 2, late, "Europe/Amsterdam", Progress(1, late, True))
+    batch = estimate(plan, 2, late, "Europe/Amsterdam", Progress(1, late, False))
+    assert batch <= planned and batch <= after
 
 
 def test_both_sites_are_told_apart():

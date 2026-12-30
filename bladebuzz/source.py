@@ -188,7 +188,7 @@ class OnlineSite:
             if not rest:
                 try:
                     found = self.cache.parse(cid, link.href, self.pages.round(link.href),
-                                             lambda html, key=link.href: parser_online.parse_races(html, key))
+                                             lambda html, key=link.key: parser_online.parse_races(html, key))
                     old = self.rounds[cid, link.href] = [now, found, finished]
                 except SiteError as e:
                     log.warning("competition %s, one round: %s", cid, e)

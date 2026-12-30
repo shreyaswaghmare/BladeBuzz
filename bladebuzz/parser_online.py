@@ -30,6 +30,11 @@ class Link:
     href: str
     first: int  # number of its first race
 
+    @property
+    def key(self) -> str:
+        """The round without its groups: organisers merge and split groups during the day."""
+        return re.sub(r"&g[12]=\d+", "", self.href)
+
 
 def _month(name: str) -> int:
     return next(i for i, m in enumerate(MONTHS, 1) if m.startswith(name.lower()[:3]))
