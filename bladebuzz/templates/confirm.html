@@ -3,7 +3,8 @@
 {% block body %}
 <h1>{{ t.is_this }}</h1>
 {% if error %}<p class="error" role="alert">{{ t[error] }}</p>{% endif %}
-<form method="post" action="/signup">
+<form class="split" method="post" action="/signup">
+  <div>
   <input type="hidden" name="lang" value="{{ lang }}">
   <input type="hidden" name="comp" value="{{ comp.id }}"><input type="hidden" name="bib" value="{{ form.bib }}">
   {% if me %}<input type="hidden" name="me" value="{{ me.token }}">{% endif %}
@@ -14,8 +15,10 @@
   </label>
   {% endfor %}
   <fieldset><legend>{{ t.who }}</legend>
-    {% for r in ("self", "child", "coach", "other") %}<label class="line"><input type="radio" name="role" value="{{ r }}" required{% if form.role == r %} checked{% endif %}> {{ t[r] }}</label>{% endfor %}
+    {% for r in roles %}<label class="line"><input type="radio" name="role" value="{{ r }}" required{% if form.role == r %} checked{% endif %}> {{ t[r] }}</label>{% endfor %}
   </fieldset>
+  </div>
+  <div class="side">
   {% if ask_year %}
   <div class="if-mine">
   <label for="year">{{ t.birth_year }}</label>
@@ -24,7 +27,7 @@
   </div>
   {% endif %}
   {% if ask_minor %}
-  <div class="if-mine"><label class="line"><input type="checkbox" name="minor_consent" value="1"> <span>{{ t.minor }}</span></label></div>
+  <div class="if-child"><label class="line"><input type="checkbox" name="minor_consent" value="1"> <span>{{ t.minor }}</span></label></div>
   {% endif %}
   {% if not me %}
   <label for="email">{{ t.email }}</label>
@@ -33,5 +36,6 @@
   {% endif %}
   <button>{{ t.follow if me else t.send_code }}</button>
   <a class="second" href="/?lang={{ lang }}{% if me %}&amp;me={{ me.token }}{% endif %}">{{ t.back }}</a>
+  </div>
 </form>
 {% endblock %}

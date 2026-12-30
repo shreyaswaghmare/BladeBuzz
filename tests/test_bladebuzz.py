@@ -47,7 +47,7 @@ class World:
         return self.mails[before:]
 
     def signup(self, who="901|JUNIOR E GIRLS", email="a@example.com", verify=True, **more):
-        form = dict(comp="7", bib="1", who=who, email=email, role="self", consent="1", minor_consent="1", lang="en") | more
+        form = dict(comp="7", bib="1", who=who, email=email, role="child", consent="1", minor_consent="1", lang="en") | more
         r = self.web.post("/signup", data={k: v for k, v in form.items() if v is not None}, follow_redirects=True)
         if not verify or r.status_code != 200 or form.get("me"):
             return r
@@ -212,7 +212,12 @@ def test_stop_one_or_all(world):
 def test_consent_rules(world):
     assert world.signup(consent=None).status_code == 400
     assert world.signup(minor_consent=None).status_code == 400
-    assert world.signup(who="905|MEN", minor_consent=None).status_code == 200
+    r = world.web.post("/find", data={"comp": "7", "bib": "1"})
+    assert 'value="self"' not in r.text and 'value="child"' in r.text  # known to be under 18
+    r = world.signup(role="self")
+    assert r.status_code == 400 and 'value="self"' not in r.text and 'class="error"' not in r.text
+    assert 'value="self"' not in world.signup(who="907|MEN", role="self", birth_year="2012").text
+    assert world.signup(who="905|MEN", role="self", minor_consent=None).status_code == 200
     r = world.signup(who="907|MEN", minor_consent=None)  # the site shows no age
     assert r.status_code == 400 and "birth_year" in r.text
     assert world.signup(who="907|MEN", minor_consent=None, birth_year="2012").status_code == 400

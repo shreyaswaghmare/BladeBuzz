@@ -1,8 +1,10 @@
 {% extends "base.html" %}
 {% block body %}
 {% if s %}
+<div class="split">
 <h1>{{ t.stop_title.format(name=s.name) }}</h1>
-<form method="post"><input type="hidden" name="lang" value="{{ lang }}"><button>{{ t.stop }}</button>
+<form class="side" method="post"><input type="hidden" name="lang" value="{{ lang }}"><button>{{ t.stop }}</button>
 <button class="link" name="all" value="1">{{ t.stop_everything }}</button></form>
+</div>
 {% else %}<h1>{{ t.stopped }}</h1><a class="second" href="/?lang={{ lang }}">{{ t.home }}</a>{% endif %}
 {% endblock %}

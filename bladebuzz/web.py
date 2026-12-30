@@ -20,6 +20,9 @@ from .source import SiteError
 EMAIL = re.compile(r"[^@\s<>,;:\"\\]+@[^@\s<>,;:\"\\]+\.[^@\s<>,;:\"\\.]{2,}")
 
 
+ROLES = ("self", "child", "coach", "other")
+
+
 class Problem(Exception):
     """Something the person can fix. The text key is shown on the page."""
 
@@ -120,12 +123,13 @@ def create_app(db, sites, cfg, clock):
             raise Problem("e_bib")
         return confirm_page(comp, people)
 
-    def confirm_page(comp, people, error=None):
+    def confirm_page(comp, people, error=None, status=None):
         today = clock().date()
-        unknown = any(is_minor(p.age, "", today) is None for p in people)
-        minor = any(is_minor(p.age, request.form.get("birth_year", ""), today) for p in people)
-        return page("confirm.html", 400 if error else 200, comp=comp, people=people, form=request.form,
-                    error=error, ask_year=unknown, ask_minor=unknown or minor, me=signed_in())
+        minors = [is_minor(p.age, request.form.get("birth_year", ""), today) for p in people]
+        roles = [r for r in ROLES if r != "self" or not all(minors)]  # "Me" is not offered to an athlete under 18
+        return page("confirm.html", status or (400 if error else 200), comp=comp, people=people, form=request.form,
+                    error=error, roles=roles, ask_year=any(is_minor(p.age, "", today) is None for p in people),
+                    ask_minor=any(m is not False for m in minors), me=signed_in())
 
     @app.post("/signup")
     def signup():
@@ -137,14 +141,16 @@ def create_app(db, sites, cfg, clock):
         email = me["email"] if me else request.form.get("email", "").strip().lower()
         role, minor = request.form.get("role"), None
         error = None
-        if role not in ("self", "child", "coach", "other"):
+        if role not in ROLES:
             error = "e_form"
         elif not me and (len(email) > 254 or not EMAIL.fullmatch(email)):
             error = "e_email"
         elif not me and not request.form.get("consent"):
             error = "e_consent"
-        elif role in ("self", "child"):  # race lists are public, but signing up yourself or your child needs a parent's yes
+        elif role in ("self", "child"):  # race lists are public, so other followers are not asked
             minor = is_minor(p.age, request.form.get("birth_year", "").strip(), now.date())
+            if minor and role == "self":  # shows the page again, now without "Me"
+                return confirm_page(comp, [p], status=400)
             error = "e_year" if minor is None else (
                 "e_minor" if minor and not request.form.get("minor_consent") else None)
         if error:

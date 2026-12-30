@@ -81,6 +81,10 @@ def main(out):
             bib, to, web_ = str(p[0]), f"{lang}{p[0]}@example.com", app.test_client()
             web_.environ_base["REMOTE_ADDR"] = f"10.0.{p[0]}.{len(lang) + ord(lang[0])}"
             s["confirm" + bib] = body(web_.post("/find", data=dict(comp="7", bib=bib, lang=lang)))
+            if p[4] == "":  # under 18 by birth year: the page comes back without "Me"
+                s["confirmnome" + bib] = body(web_.post("/signup", data=dict(
+                    comp="7", bib=bib, who=f"{p[2]}|{p[3]}", role="self", birth_year="2012", email=to, consent="1",
+                    lang=lang)), (400,)).replace(to, "")
             r = web_.post("/signup", data=dict(comp="7", bib=bib, who=f"{p[2]}|{p[3]}", role="other", email=to,
                                                consent="1", lang=lang))
             token = re.search(r'name="token" value="([^"]+)"', r.text)[1]
