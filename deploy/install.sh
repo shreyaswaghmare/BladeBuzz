@@ -1,15 +1,18 @@
 #!/usr/bin/env bash
 # Installs or updates BladeBuzz on an Ubuntu 24.04 server. Run it again to update; settings and data are kept.
-#   sudo bash deploy/install.sh [web address]
+#   sudo bash deploy/install.sh [--mailbox] [web address]
+# --mailbox asks for the Gmail address and app password again, to send from another account.
 # Without an address, a free one is made from the server's IP address (sslip.io).
 set -euo pipefail
 
 APP=/opt/bladebuzz
 CONF=/etc/bladebuzz.env
-SENDER=bladebuzz.alerts@gmail.com
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
 
 [ "$(id -u)" = 0 ] || { echo "Please run this with sudo."; exit 1; }
+
+change_mailbox=no
+if [ "${1:-}" = --mailbox ]; then change_mailbox=yes; shift; fi
 
 echo "Installing programs. This takes a few minutes."
 export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a
@@ -44,12 +47,23 @@ fi
 save BLADEBUZZ_URL "https://$address"
 save BLADEBUZZ_DATA /var/lib/bladebuzz
 save TRUST_PROXY 1
-save SMTP_USER "$SENDER"
 [ -n "$(setting ADMIN_PASSWORD)" ] || save ADMIN_PASSWORD "$(openssl rand -hex 10)"
+
+sender="$(setting SMTP_USER)"
+sender="${sender:-bladebuzz.alerts@gmail.com}"
+[ "$change_mailbox" = no ] || save SMTP_PASSWORD ""
+if [ -z "$(setting SMTP_PASSWORD)" ]; then
+  echo
+  read -rp "Gmail address to send from (press Enter for $sender): " typed || typed=""
+  typed="${typed//[[:space:]]/}"
+  sender="${typed:-$sender}"
+  [[ "$sender" =~ ^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+$ ]] || { echo "This is not an email address: $sender"; exit 1; }
+fi
+save SMTP_USER "$sender"
 
 # Asks Google whether the password works. No email is sent.
 check_password() {
-  SMTP_USER="$SENDER" SMTP_PASSWORD="$1" "$APP/venv/bin/python" - <<'PY'
+  SMTP_USER="$sender" SMTP_PASSWORD="$1" "$APP/venv/bin/python" - <<'PY'
 import os, smtplib, sys
 try:
     with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=20) as s:
@@ -62,7 +76,7 @@ PY
 }
 while [ -z "$(setting SMTP_PASSWORD)" ]; do
   echo
-  echo "Paste the 16-letter Google app password for $SENDER (nothing shows while you paste)."
+  echo "Paste the 16-letter Google app password for $sender (nothing shows while you paste)."
   echo "Or just press Enter to skip. Emails are then kept on the server and not sent."
   read -rsp "App password: " password || password=""
   echo

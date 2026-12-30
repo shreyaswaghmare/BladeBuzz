@@ -40,7 +40,7 @@ Never put passwords in this repository.
 For an Ubuntu 24.04 server, such as Oracle Cloud's Always Free one:
 
 1. In the cloud console, allow visitors on TCP ports 80 and 443.
-2. Turn on 2-Step Verification for the BladeBuzz Gmail account and make an [app password](https://myaccount.google.com/apppasswords).
+2. Turn on 2-Step Verification for the Gmail account that sends the emails and make an [app password](https://myaccount.google.com/apppasswords).
 3. On the server, run:
 
 ```
@@ -48,10 +48,11 @@ git clone https://github.com/shreyaswaghmare/BladeBuzz
 sudo bash BladeBuzz/deploy/install.sh
 ```
 
-It asks for the app password, sets up HTTPS and restarts BladeBuzz if it stops. Without a web address of your own, it
+It asks for the Gmail address and its app password, sets up HTTPS and restarts BladeBuzz if it stops. Without a web address of your own, it
 uses a free one made from the server's IP address. To use your own, add it at the end of the last command.
 
 To update, run `git -C BladeBuzz pull` and the last command again. Settings and data are kept.
+To send from another Gmail account, run `sudo bash BladeBuzz/deploy/install.sh --mailbox`.
 
 ## Test it
 
