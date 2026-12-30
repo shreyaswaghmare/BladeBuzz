@@ -14,7 +14,7 @@
   </label>
   {% endfor %}
   <fieldset><legend>{{ t.who }}</legend>
-    {% for r in ("self", "child", "other") %}<label class="line"><input type="radio" name="role" value="{{ r }}" required{% if form.role == r %} checked{% endif %}> {{ t[r] }}</label>{% endfor %}
+    {% for r in ("self", "child", "coach", "other") %}<label class="line"><input type="radio" name="role" value="{{ r }}" required{% if form.role == r %} checked{% endif %}> {{ t[r] }}</label>{% endfor %}
   </fieldset>
   {% if ask_year %}
   <div class="if-mine">

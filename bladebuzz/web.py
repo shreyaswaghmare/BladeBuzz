@@ -137,13 +137,13 @@ def create_app(db, sites, cfg, clock):
         email = me["email"] if me else request.form.get("email", "").strip().lower()
         role, minor = request.form.get("role"), None
         error = None
-        if role not in ("self", "child", "other"):
+        if role not in ("self", "child", "coach", "other"):
             error = "e_form"
         elif not me and (len(email) > 254 or not EMAIL.fullmatch(email)):
             error = "e_email"
         elif not me and not request.form.get("consent"):
             error = "e_consent"
-        elif role != "other":  # race lists are public, but signing up yourself or your child needs a parent's yes
+        elif role in ("self", "child"):  # race lists are public, but signing up yourself or your child needs a parent's yes
             minor = is_minor(p.age, request.form.get("birth_year", "").strip(), now.date())
             error = "e_year" if minor is None else (
                 "e_minor" if minor and not request.form.get("minor_consent") else None)

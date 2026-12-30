@@ -12,6 +12,7 @@ TEXT = {
         "who": "Who is this athlete?",
         "self": "Me",
         "child": "My child",
+        "coach": "An athlete I coach",
         "other": "Another athlete",
         "minor": "The athlete is under 18. I am the parent or guardian, or a parent or guardian has agreed to these alerts.",
         "e_minor": "Please tick the box: a parent or guardian must agree for an athlete under 18.",
@@ -51,7 +52,7 @@ TEXT = {
         "e_form": "Please fill in the form again.",
         "terms_body": [
             "BladeBuzz is a free, private test. It is not run by the competition or the results site.",
-            "We store your email address, your language, which athletes you follow, and whether each one is you, your child or another athlete. We use them only to send race alerts.",
+            "We store your email address, your language, which athletes you follow, and whether each one is you, your child, an athlete you coach or another athlete. We use them only to send race alerts.",
             "Your consent ends with the competition. We then delete your email address and everything else you gave us. You can stop earlier with the link in every email.",
             "If the athlete is you or your child and is under 18, a parent or guardian must agree.",
             "Anyone can follow any number of athletes. Heat lists and results are already public on the results sites.",
@@ -82,6 +83,7 @@ TEXT = {
         "who": "यह खिलाड़ी कौन है?",
         "self": "मैं",
         "child": "मेरा बच्चा",
+        "coach": "मेरी कोचिंग का खिलाड़ी",
         "other": "कोई और खिलाड़ी",
         "minor": "खिलाड़ी 18 साल से कम उम्र का है। मैं माता-पिता या अभिभावक हूँ, या उन्होंने इन सूचनाओं के लिए सहमति दी है।",
         "e_minor": "कृपया बॉक्स पर टिक करें: 18 साल से कम उम्र के खिलाड़ी के लिए माता-पिता या अभिभावक की सहमति ज़रूरी है।",
@@ -121,7 +123,7 @@ TEXT = {
         "e_form": "कृपया फ़ॉर्म फिर से भरें।",
         "terms_body": [
             "BladeBuzz एक मुफ़्त, निजी परीक्षण है। इसे प्रतियोगिता या रिज़ल्ट साइट नहीं चलाती।",
-            "हम आपका ईमेल पता, भाषा, आप किन खिलाड़ियों को फ़ॉलो करते हैं, और वह आप हैं, आपका बच्चा है या कोई और, यह सहेजते हैं। इनका उपयोग सिर्फ़ रेस की सूचना भेजने के लिए होता है।",
+            "हम आपका ईमेल पता, भाषा, आप किन खिलाड़ियों को फ़ॉलो करते हैं, और वह आप हैं, आपका बच्चा है, आपकी कोचिंग का खिलाड़ी है या कोई और, यह सहेजते हैं। इनका उपयोग सिर्फ़ रेस की सूचना भेजने के लिए होता है।",
             "आपकी सहमति प्रतियोगिता के साथ खत्म हो जाती है। तब हम आपका ईमेल पता और आपकी दी हुई सारी जानकारी हटा देते हैं। हर ईमेल में दिए लिंक से आप पहले भी बंद कर सकते हैं।",
             "अगर खिलाड़ी आप या आपका बच्चा है और 18 साल से कम उम्र का है, तो माता-पिता या अभिभावक की सहमति ज़रूरी है।",
             "कोई भी कितने भी खिलाड़ियों को फ़ॉलो कर सकता है। हीट लिस्ट और नतीजे रिज़ल्ट साइटों पर पहले से सार्वजनिक हैं।",

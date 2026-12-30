@@ -78,3 +78,9 @@ Saved pages hold real names, many of them children's. They stay in `replay/`, wh
 - Relay teams get no alerts yet.
 - The site prints times only for blocks of races, so the 15 minute alert is an estimate that follows the latest finished race.
 - For countries with several time zones, choose the zone on `/admin`.
+
+## Test bed
+
+`python testbed/build.py` records every screen and email from the app, with invented names, into `testbed/out/`. Serve
+that folder to click through the sign-up of an adult, an athlete under 18, a parent, a coach and a follower on a
+phone, tablet and desktop. Run it again after changing a screen or an email.

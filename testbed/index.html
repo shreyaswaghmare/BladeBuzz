@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BladeBuzz test bed</title>
+<meta name="claude:search" content="A test bed for the BladeBuzz race alert website. Pick a sign-up test, such as adult athlete, athlete under 18, parent, coach or follower, and tap through the working screens and emails on a phone, tablet and desktop. Mark each step as right or needing a change. Ice blue page with a large device preview.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d9edf5,#0a1b26);--panel:light-dark(#fff,#122a39);--ink:light-dark(#0c2433,#e6f3f9);--soft:light-dark(#44606f,#a3bfcd);--line:light-dark(#aacbd9,#2c4b5d);--blue:light-dark(#0b5cad,#6cb6f5);--red:light-dark(#c3122f,#ff7d8c);--on:light-dark(#fff,#06202f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",system-ui,sans-serif;line-height:1.1;margin:0}
+button,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);cursor:pointer;font-weight:500}
+button:disabled{opacity:.45;cursor:default}
+button[aria-pressed=true],button.main{background:var(--blue);border-color:var(--blue);color:var(--on);font-weight:600}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:1360px;margin:auto;padding:20px max(16px,2vw) 48px}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:16px}
+h1{font-size:34px}.top p{margin:4px 0 0;color:var(--soft);max-width:62ch}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}.left{grid-column:1/-1}.grid.all{grid-template-columns:minmax(0,1fr)}
+.tests{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.tests button{text-align:left;display:grid;gap:2px;padding:10px 14px;align-content:start;line-height:1.3}
+.tests small{font-weight:400;font-size:14px}.tests button:not([aria-pressed=true]) small{color:var(--soft)}
+#stage{display:flex;gap:18px;justify-content:center;align-items:flex-start;min-height:300px}
+figure{margin:0;flex:none}figcaption{text-align:center;color:var(--soft);font-size:14px;margin-top:6px}
+.dev{overflow:hidden;background:light-dark(#0c1a24,#54707f);position:relative;box-shadow:0 10px 30px #0c243340}
+.dev iframe{border:0;transform-origin:0 0;display:block;position:absolute;background:#eef5fa}
+.bar{position:absolute;inset:0 0 auto;background:#cfdde5;color:#26404f;display:flex;align-items:center;gap:6px;padding:0 10px;font-size:13px;white-space:nowrap;overflow:hidden}
+.bar i{width:9px;height:9px;border-radius:50%;background:#8ba5b3;flex:none}
+.tools{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;margin-bottom:14px}
+.steps{list-style:none;margin:12px 0 0;padding:0;display:flex;overflow-x:auto;gap:4px}.steps li{flex:none}
+.steps button{width:100%;text-align:left;background:none;border:0;border-bottom:4px solid var(--line);border-radius:0;padding:6px 12px;display:flex;justify-content:space-between;gap:8px}
+.steps button[aria-current]{border-bottom-color:var(--red);font-weight:700;background:var(--panel)}
+.steps span{color:var(--soft);font-weight:400;font-size:14px;flex:none}.steps .bad{color:var(--red);font-weight:600}
+.panel{background:var(--panel);border-radius:12px;padding:18px}
+.panel h2{font-size:24px}.panel ul{padding-left:20px;margin:10px 0 16px}.panel li{margin:6px 0}
+#off{border:2px solid var(--red);border-radius:8px;padding:10px 12px;margin:0 0 14px}#off p{margin:0 0 8px}
+textarea{width:100%;min-height:76px;padding:10px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);margin-top:8px}
+.nav{display:grid;grid-template-columns:auto 1fr;gap:8px;margin-bottom:16px}
+.done{margin-top:28px}.done h2{font-size:24px;margin-bottom:10px}
+.bars{display:grid;gap:8px;margin:14px 0}.bars div{display:grid;grid-template-columns:200px 1fr 90px;gap:12px;align-items:center}
+.bars b{display:block;height:12px;border-radius:6px;background:var(--bg);overflow:hidden}.bars b i{display:block;height:100%;background:var(--blue)}
+.note{color:var(--soft);font-size:14px}
+[hidden]{display:none!important}
+@media(max-width:1100px){.grid{grid-template-columns:minmax(0,1fr) 280px}.tests{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.wrap{padding-top:14px}.grid{grid-template-columns:minmax(0,1fr)}h1{font-size:28px}.tests{display:flex;overflow-x:auto}.tests button{flex:none;width:210px}.bars div{grid-template-columns:120px 1fr 74px}}
+</style></head><body>
+<div class="wrap">
+<div class="top"><div><h1>BladeBuzz test bed</h1>
+<p>Pick a test, then tap through the screens as a real person would. The competition, names and code are made up, and no email is sent.</p></div>
+<div class="row" id="langs" role="group" aria-label="Language of the app"></div></div>
+<div class="grid" id="grid">
+<div class="left"><div class="tests" id="tests"></div><ol class="steps" id="steps"></ol></div>
+<div class="mid"><div class="tools"><div class="row" id="devs" role="group" aria-label="Device"></div>
+<button id="turn">Turn sideways</button></div><div id="stage"></div></div>
+<div class="panel" aria-live="polite">
+<div id="off" hidden><p id="offtext"></p><button id="back">Back to the test step</button></div>
+<div class="nav"><button id="prev">Back</button><button id="next" class="main"></button></div>
+<h2 id="title"></h2><ul id="check"></ul>
+<div class="row"><button id="ok">Looks right</button><button id="bad">Needs a change</button></div>
+<label for="note" class="note" style="display:block;margin-top:12px">What should change?</label><textarea id="note" style="margin-top:4px"></textarea>
+</div></div>
+<section class="done panel"><h2>Your review so far</h2><div class="bars" id="bars"></div>
+<div class="row"><button id="copy" class="main">Copy my review</button><span class="note" id="copied" role="status" style="align-self:center">Paste it into the project chat when you are done. It is kept in this browser only.</span></div>
+<textarea id="out" readonly hidden aria-label="Your review"></textarea></section>
+</div>
+<script src="data.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const name = b => DATA.people[b].name;
+
+/* ---------- the tests ---------- */
+const mail = (kind, bib, title, next, check, more = {}) => ({view: 'mail', mail: kind + (bib ? ':' + bib : ''), title, next, check, ...more});
+const start = (bib, extra) => ({view: 'home', title: 'Choose competition and bib', next: 'Next', fill: {comp: '7', bib}, check: ['The competition is in the list.', `Bib ${bib} is typed in.`, ...(extra || [])]});
+const code = [
+  {view: 'otp', title: 'BladeBuzz asks for the code', next: 'Open the email', check: ['It says which email address the code went to.', 'There is a hint to look in the spam folder.']},
+  mail('otp', '', 'Email: confirm the address', 'Type the code', ['The code is in the subject, so it shows in the notification.', 'It says the code works for 10 minutes.']),
+  {view: 'otp', title: 'Type the code', next: 'Continue', fill: {otp: DATA.code}, check: ['The code from the email is typed in.', 'Try a wrong code too. You should see an error.']}];
+const alerts = (b, follow) => [
+  mail('welcome', b, 'Email: alerts are on', 'Heat list is posted', ['It lists what will be sent.', 'It has links to the followed athletes and to stop.'], {follow}),
+  mail('heat', b, 'Email: heat and lane', 'The lane changes', ['Heat and lane are in the subject.', 'All skaters in the race are listed, and the athlete is marked.', 'Sent within about 1 minute of the list being posted.'], {follow}),
+  mail('change', b, 'Email: lane changed', '15 minutes before', ['The subject starts with CHANGED.', 'It shows the new lane.'], {follow}),
+  mail('skates', b, 'Email: wear your skates', 'Race is finished', ['It arrives about 15 minutes before the race.', 'It says that the time is an estimate.'], {follow}),
+  mail('result', b, 'Email: result and next round', 'Next round is posted', ['Place and time are shown.', 'It names the next round.'], {follow}),
+  mail('next', b, 'Email: heat and lane for the next round', 'Tap the stop link', ['The same emails start again for the next race.'], {follow})];
+const stop = (b, follow) => [
+  {view: 'stop', bib: b, follow, title: 'Stop the alerts', next: 'Stop and delete', check: ['One button stops this athlete.', 'The other deletes everything.', 'After the competition, everything is deleted without doing anything.'], all: true},
+  {view: 'stopped', follow: [], title: 'Data is deleted', next: 'Finish', check: ['It confirms that the alerts are off and the data is gone.']}];
+const listed = (follow, extra, next = 'Open the welcome email') => ({view: 'me', follow, title: follow.length > 1 ? `Following ${follow.length} athletes` : 'Alerts are on', next, check: extra});
+
+const TESTS = [
+  {id: 'adult', name: 'Adult athlete', who: 'Eshan, 24, signs up alone', email: 'eshan@example.com', steps: [start('5'),
+    {view: 'confirm', bib: '5', title: 'Check the name', next: 'Email me a code', fill: {role: 'self', email: 1, consent: 1}, check: ['Name, bib and category are shown.', '"Me" is chosen.', 'No parent tick is asked for an adult.', 'The terms must be ticked.']},
+    ...code, listed(['5'], ['The athlete is in the list.', 'It says what emails will come.']), ...alerts('5', ['5']), ...stop('5', ['5'])]},
+  {id: 'minor', name: 'Athlete under 18', who: 'Chand, 15, signs up alone', email: 'chand@example.com', steps: [start('3'),
+    {view: 'confirm', bib: '3', title: 'Check the name, without the parent tick', next: 'Send without the tick', fill: {role: 'self', email: 1, consent: 1}, check: ['After "Me" is chosen, a parent or guardian tick appears.', 'It is not ticked yet, so the next step must refuse.']},
+    {view: 'confirm', bib: '3', error: 'e_minor', title: 'Refused: a parent must agree', next: 'Email me a code', fill: {role: 'self', email: 1, consent: 1, minor_consent: 1}, check: ['A clear message says that a parent or guardian must agree.', 'Now the box is ticked.']},
+    ...code, listed(['3'], ['The athlete is in the list.']), ...alerts('3', ['3']), ...stop('3', ['3'])]},
+  {id: 'parent', name: 'Parent', who: 'Follows their child Asha, 13', email: 'parent@example.com', steps: [start('1'),
+    {view: 'confirm', bib: '1', title: 'Check the child\u2019s name', next: 'Email me a code', fill: {role: 'child', email: 1, consent: 1, minor_consent: 1}, check: ['"My child" is chosen.', 'The parent or guardian tick appears.', 'The email address is the parent\u2019s own.']},
+    ...code, listed(['1'], ['The child is in the list.']), ...alerts('1', ['1']), ...stop('1', ['1'])]},
+  {id: 'coach', name: 'Coach', who: 'Follows three athletes', email: 'coach@example.com', steps: [start('1'),
+    {view: 'confirm', bib: '1', title: 'Check the first athlete', next: 'Email me a code', fill: {role: 'coach', email: 1, consent: 1}, check: ['"An athlete I coach" is chosen.', 'No parent tick is asked, as you decided.']},
+    ...code, listed(['1'], ['The first athlete is in the list.', 'There is a button to follow another athlete.'], 'Follow another athlete'),
+    {view: 'home', me: '1', follow: ['1'], title: 'Add the second athlete', next: 'Next', fill: {comp: '7', bib: '2'}, check: ['The competition is already chosen.', 'Only the bib number is needed.']},
+    {view: 'confirm', me: '1', bib: '2', follow: ['1'], title: 'Check the second athlete', next: 'Yes, follow', fill: {role: 'coach'}, check: ['No email address or code is asked again.']},
+    listed(['1', '2'], ['Both athletes are in the list.', 'Each one has its own stop button.'], 'Follow another athlete'),
+    {view: 'home', me: '1', follow: ['1', '2'], title: 'Add the third athlete', next: 'Next', fill: {comp: '7', bib: '5'}, check: ['There is no limit on the number of athletes.']},
+    {view: 'confirm', me: '1', bib: '5', follow: ['1', '2'], title: 'Check the third athlete', next: 'Yes, follow', fill: {role: 'coach'}, check: ['Athletes from other categories work too.']},
+    listed(['1', '2', '5'], ['All three athletes are in the list.']), ...alerts('1', ['1', '2', '5']).map((s, i) => i ? s : {...s, check: [...s.check, 'The inbox holds one email for each athlete. Tap them to compare.']}), ...stop('1', ['1', '2', '5'])]},
+  {id: 'follow', name: 'Following an athlete', who: 'A friend follows Farid, 21', email: 'friend@example.com', steps: [start('6'),
+    {view: 'confirm', bib: '6', title: 'Check the name', next: 'Email me a code', fill: {role: 'other', email: 1, consent: 1}, check: ['"Another athlete" is chosen.', 'No parent tick and no birth year are asked.']},
+    ...code, listed(['6'], ['The athlete is in the list.', 'More athletes can be added from here.']), ...alerts('6', ['6']), ...stop('6', ['6'])]},
+  {id: 'errors', name: 'When something goes wrong', who: 'Wrong bib, wrong code, age unknown', email: 'gopal@example.com', steps: [
+    {...start('99'), title: 'A bib that does not exist', check: ['Bib 99 is typed in. Nobody has it.']},
+    {view: 'home', error: 'e_bib', errbib: '99', title: 'Refused: no such bib', next: 'Next', fill: {comp: '7', bib: '7'}, check: ['The message names the wrong bib.', 'Now bib 7 is typed in.']},
+    {view: 'confirm', bib: '7', title: 'Age is not on the results site', next: 'Send without the year', fill: {role: 'self', email: 1, consent: 1}, check: ['A birth year is asked, because the site shows no age.', 'It is empty, so the next step must refuse.']},
+    {view: 'confirm', bib: '7', error: 'e_year', title: 'Refused: birth year needed', next: 'Email me a code', fill: {role: 'self', email: 1, consent: 1, birth_year: '1998'}, check: ['The message asks for the birth year.', 'Now 1998 is typed in.']},
+    {view: 'otp', title: 'A wrong code', next: 'Continue', fill: {otp: '111111'}, check: ['111111 is typed in. The real code is different.']},
+    {view: 'otp', error: 'e_otp', title: 'Refused: wrong code', next: 'Continue', fill: {otp: DATA.code}, check: ['The message says that the code is not right.', 'Now the right code is typed in.']},
+    listed(['7'], ['After the mistakes, the sign-up still works.'], 'Finish')]}];
+
+/* ---------- state ---------- */
+const DEV = {phone: ['Phone', 390, 844], tablet: ['Tablet (iPad)', 820, 1180], desktop: ['Desktop', 1440, 900], all: ['All three']};
+const KEY = 'bladebuzz-testbed';
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+const ui = {test: 0, step: 0, lang: 'en', dev: innerWidth > 1300 ? 'all' : 'phone', wide: false, marks: {}, ...saved};
+if (!TESTS[ui.test]?.steps[ui.step]) ui.test = ui.step = 0;
+if (!DEV[ui.dev]) ui.dev = 'phone';
+if (!DATA.screens[ui.lang]) ui.lang = 'en';
+let s = {}, email = '', off = false, trail = [];
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ui)); } catch {} };
+const test = () => TESTS[ui.test], step = () => test().steps[ui.step];
+const key = x => [x.view, x.view === 'mail' ? x.mail : x.view === 'confirm' || x.view === 'stop' ? x.bib : '', x.error || '', x.view === 'me' ? x.follow.join() : '', x.me ? 1 : ''].join('|');
+
+/* ---------- what the app does with a tap ---------- */
+function minor(bib, year) {
+  const age = DATA.people[bib].age;
+  if (age !== null && age !== 18) return age < 18;
+  return /^(19|20)\d\d$/.test(year || '') && +year <= 2026 ? 2026 - year <= 18 : null;
+}
+function act(m) {
+  const d = m.data || {}, url = new URL(m.href, 'https://bladebuzz.example/'), p = url.pathname, follow = s.follow || [];
+  const lang = url.searchParams.get('lang');
+  if (m.type === 'link') {
+    if (lang && lang !== ui.lang) { ui.lang = lang; return draw(); }
+    if (p === '/terms') return go({view: 'terms', follow});
+    if (p.startsWith('/mail/')) return go({view: 'mail', mail: p.slice(6), follow, upto: s.upto});
+    if (p.startsWith('/me/')) return go({view: 'me', follow});
+    if (p.startsWith('/stop/')) return go({view: 'stop', bib: p.slice(6), follow});
+    return go({view: 'home', me: url.searchParams.has('me') ? follow[0] : undefined, follow});
+  }
+  if (p === '/find') {
+    const bib = (d.bib || '').trim().replace(/^0+/, '');
+    return go(DATA.people[bib] ? {view: 'confirm', bib, me: s.me, follow} : {view: 'home', me: s.me, follow, error: 'e_bib', errbib: d.bib, form: d});
+  }
+  if (p === '/signup') {
+    const bib = s.bib, own = d.role === 'self' || d.role === 'child', m = own ? minor(bib, d.birth_year) : false;
+    if (d.email) email = d.email.trim().toLowerCase();
+    const error = m === null ? 'e_year' : m && !d.minor_consent ? 'e_minor' : '';
+    if (error) return go({view: 'confirm', bib, me: s.me, follow, error, form: d});
+    if (s.me) return go({view: 'me', follow: follow.includes(bib) ? follow : [...follow, bib]});
+    return go({view: 'otp', bib, follow, pending: bib});
+  }
+  if (p === '/verify') {
+    if ((d.otp || '').replace(/\D/g, '') !== DATA.code) return go({view: 'otp', follow, pending: s.pending, error: 'e_otp'});
+    return go({view: 'me', follow: [s.pending || firstBib()]});
+  }
+  if (p.startsWith('/stop/')) {
+    const bib = p.slice(6) || s.bib, left = d.all ? [] : follow.filter(b => b !== bib);
+    return go(left.length ? {view: 'me', follow: left} : {view: 'stopped', follow: []});
+  }
+}
+const firstBib = () => test().steps.find(x => x.view === 'me')?.follow[0];
+
+/* Moves on in the test if this is a later step, else shows the screen beside the test. */
+function go(next) {
+  const steps = test().steps;
+  let j = steps.findIndex((x, i) => i > ui.step && key(x) === key(next));
+  if (next.view === 'home' && !next.error && !next.me) j = -1;
+  if (j > 0) return open(j, next.form);
+  if (next.view === 'terms' || next.view === 'mail') next.back = 1;
+  s = next; off = key(next) !== key(step()); draw();
+}
+function open(i, form) {
+  const x = test().steps[i];
+  ui.step = i; off = false; email ||= test().email;
+  s = {follow: [], ...x, pending: firstBib(), form: {...form, ...x.fill}};
+  if (s.form.email === 1) s.form.email = email;
+  if (x.view === 'mail') s.upto = x.mail.split(':')[0];
+  save(); draw();
+}
+
+/* ---------- the screens, as recorded from the app ---------- */
+const ORDER = ['otp', 'welcome', 'heat', 'change', 'skates', 'result', 'next'];
+function inbox() {
+  const last = ORDER.indexOf(s.upto || s.mail.split(':')[0]), out = [];
+  ORDER.slice(0, last + 1).forEach(k => k === 'otp' ? out.push('otp') : (s.follow || []).forEach(b => DATA.mails[`${ui.lang}:${k}:${b}`] && out.push(`${k}:${b}`)));
+  return out.reverse();
+}
+function mailPage() {
+  const m = DATA.mails[`${ui.lang}:${s.mail}`];
+  const text = esc(m.body).replace(/https:\/\/bladebuzz\.example(\/\w+\/\w+)/g, (u, p) => `<a href="${p.replace(/\/b(\d+)$/, '/$1')}">${u}</a>`);
+  return `<div class="app"><aside><h2>Inbox</h2>${inbox().map(k => { const x = DATA.mails[`${ui.lang}:${k}`]; return `<a href="/mail/${k}"${k === s.mail ? ' aria-current="true"' : ''}><b>BladeBuzz</b><time>${x.at}</time><span>${esc(x.subject)}</span></a>`; }).join('')}</aside>
+  <article><h1>${esc(m.subject)}</h1><p class="from"><i>B</i><span><b>BladeBuzz</b><br>to ${esc(email)}</span><time>${m.at}</time></p><div class="text">${text}</div></article></div>`;
+}
+const MAILCSS = `body{background:var(--card)}.app{display:flex;flex-direction:column}article{padding:20px;flex:1;min-width:0}article h1{font-size:23px;margin:0 0 16px}.from{display:flex;gap:12px;align-items:center;font-size:15px;margin:0 0 20px}.from i{width:42px;height:42px;border-radius:50%;background:#0b5cad;color:#fff;font:700 20px/42px system-ui;text-align:center}.from time{margin-left:auto;color:var(--soft)}.from span{min-width:0;overflow-wrap:anywhere}.text{white-space:pre-wrap;overflow-wrap:anywhere;max-width:640px}aside{order:2;border-top:8px solid var(--ice)}aside h2{padding:0 20px;margin:16px 0 8px}aside a{display:grid;grid-template-columns:1fr auto;padding:10px 20px;color:var(--ink);text-decoration:none;border-top:1px solid var(--line);font-size:15px}aside span{grid-column:1/-1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}aside a[aria-current]{background:var(--ice)}aside time{color:var(--soft)}@media(min-width:760px){.app{flex-direction:row;min-height:100vh}aside{order:0;width:300px;flex:none;border:0;border-right:1px solid var(--line)}article{padding:28px 32px}}`;
+function screen() {
+  const S = DATA.screens[ui.lang], f = s.follow || [];
+  if (s.view === 'mail') return mailPage();
+  let h;
+  if (s.view === 'home') h = S[s.me ? 'homeme' + s.me : 'home'];
+  else if (s.view === 'confirm') h = S[(s.me ? 'confirmme' : 'confirm') + s.bib];
+  else if (s.view === 'stop') h = S['stop' + s.bib].replace('<form method="post">', `<form method="post" action="/stop/${s.bib}">`);
+  else if (s.view === 'me') {
+    const li = b => S['me' + b].match(/<li><span><strong>[\s\S]*?<\/li>/)[0];
+    h = S['me' + f[0]].replace(/<ul class="people">[\s\S]*?<\/ul>/, () => `<ul class="people">${f.map(li).join('')}</ul>`);
+  } else h = S[s.view];
+  h = h.replace(/\/(me|stop)\/b(\d+)/g, '/$1/$2').split(DATA.email).join(esc(email));
+  if (s.error) h = h.replace('</h1>', () => `</h1><p class="error" role="alert">${esc(DATA.text[ui.lang][s.error].replace('{bib}', s.errbib || ''))}</p>`);
+  return h;
+}
+/* Runs inside each device: fills in the test details and reports taps. */
+function inside(form, id) {
+  for (const f of document.forms) for (const e of f.elements) if (e.name in form && e.type !== 'hidden') {
+    if (e.type === 'radio') e.checked = e.value === form[e.name]; else if (e.type === 'checkbox') e.checked = !!form[e.name]; else e.value = form[e.name];
+  }
+  const tell = m => parent.postMessage({...m, bladebuzz: id}, '*');
+  document.addEventListener('submit', e => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); if (e.submitter?.name) d[e.submitter.name] = e.submitter.value; tell({type: 'submit', href: e.target.getAttribute('action'), data: d}); });
+  document.addEventListener('click', e => { const a = e.target.closest('a'); if (a) { e.preventDefault(); tell({type: 'link', href: a.getAttribute('href')}); } });
+}
+let drawn = 0;
+function doc() {
+  drawn++;
+  const form = JSON.stringify(s.form || {}).replace(/</g, '\\u003c');
+  return `<!doctype html><html lang="${ui.lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>${DATA.css}${s.view === 'mail' ? MAILCSS : ''}</style><body>${screen()}<script>(${inside})(${form},${drawn})<\/script></body></html>`;
+}
+
+/* ---------- drawing ---------- */
+function stage() {
+  const box = $('stage'), all = ui.dev === 'all', width = box.clientWidth, narrow = all && width < 640;
+  const names = all ? ['phone', 'tablet', 'desktop'] : [ui.dev], html = doc();
+  const size = names.map(n => { let [, w, h] = DEV[n]; if (ui.wide && n !== 'desktop') [w, h] = [h, w]; return {n, w, h, pad: n === 'desktop' ? 0 : n === 'phone' ? 12 : 22, top: n === 'desktop' ? 34 : 0}; });
+  box.style.flexDirection = narrow ? 'column' : 'row'; box.style.alignItems = narrow ? 'center' : 'flex-start';
+  const tall = Math.max(460, Math.min(innerHeight - 190, 800));
+  const total = size.reduce((a, d) => a + d.w + 2 * d.pad, 0), room = width - 18 * (size.length - 1);
+  box.replaceChildren(...size.map(d => {
+    const W = d.w + 2 * d.pad, H = d.h + 2 * d.pad + d.top;
+    /* Side by side, small devices get more room than their true size, so that they stay readable. */
+    const share = {phone: .22, tablet: .3, desktop: .48}[d.n];
+    const k = Math.min(1, all && !narrow ? room * share / W : width / W, tall / H);
+    const f = document.createElement('figure'), v = document.createElement('div'), i = document.createElement('iframe');
+    v.className = 'dev'; v.style.cssText = `width:${W * k}px;height:${H * k}px;border-radius:${(d.n === 'phone' ? 48 : d.n === 'tablet' ? 34 : 10) * k}px`;
+    i.title = DEV[d.n][0] + ' preview'; i.srcdoc = html;
+    i.style.cssText = `width:${d.w}px;height:${d.h}px;left:${d.pad * k}px;top:${(d.pad + d.top) * k}px;transform:scale(${k});border-radius:${d.n === 'phone' ? 36 : d.n === 'tablet' ? 14 : 0}px`;
+    if (d.top) { const b = document.createElement('div'); b.className = 'bar'; b.style.height = d.top * k + 'px'; b.innerHTML = k > .5 ? '<i></i><i></i><i></i>' : ''; v.append(b); }
+    v.append(i);
+    const c = document.createElement('figcaption'); c.textContent = `${DEV[d.n][0]}, ${d.w} x ${d.h}`;
+    f.append(v, c); return f;
+  }));
+}
+const press = (id, items, on) => $(id).innerHTML = items.map(([k, t]) => `<button data-k="${k}" aria-pressed="${k === on}">${t}</button>`).join('');
+const markKey = (t, i) => `${t.id}:${key(t.steps[i])}:${t.steps.slice(0, i).filter(x => key(x) === key(t.steps[i])).length}`;
+function draw() { panel(); stage(); }
+function panel() {
+  const t = test(), x = step(), n = t.steps.length, m = ui.marks[markKey(t, ui.step)] || {};
+  $('grid').classList.toggle('all', ui.dev === 'all');
+  press('langs', [['en', 'English'], ['hi', 'हिन्दी']], ui.lang);
+  press('devs', Object.entries(DEV).map(([k, v]) => [k, v[0]]), ui.dev);
+  $('turn').hidden = ui.dev === 'desktop'; $('turn').setAttribute('aria-pressed', ui.wide);
+  $('tests').innerHTML = TESTS.map((q, i) => `<button data-i="${i}" aria-pressed="${i === ui.test}"><span>${q.name}</span><small>${q.who}</small></button>`).join('');
+  $('steps').innerHTML = t.steps.map((q, i) => { const r = ui.marks[markKey(t, i)]?.r; return `<li><button data-i="${i}"${i === ui.step ? ' aria-current="step"' : ''}>${q.title}${r ? `<span class="${r}">${r === 'ok' ? 'Right' : 'Change'}</span>` : ''}</button></li>`; }).join('');
+  const cur = $('steps').querySelector('[aria-current]'), list = $('steps');
+  if (list.scrollWidth > list.clientWidth) list.scrollLeft = cur.offsetLeft - list.offsetLeft - 20;
+  $('off').hidden = !off;
+  $('offtext').textContent = 'You are looking around outside the test steps. The screens still work.';
+  $('title').textContent = x.title; $('check').innerHTML = x.check.map(c => `<li>${esc(c)}</li>`).join('');
+  $('prev').disabled = !ui.step; $('next').textContent = ui.step < n - 1 ? x.next : ui.test < TESTS.length - 1 ? `Next test: ${TESTS[ui.test + 1].name}` : 'Start again';
+  $('ok').setAttribute('aria-pressed', m.r === 'ok'); $('bad').setAttribute('aria-pressed', m.r === 'bad');
+  if (document.activeElement !== $('note')) $('note').value = m.note || '';
+  review();
+}
+function review() {
+  $('bars').innerHTML = TESTS.map(q => { const r = q.steps.map((_, i) => ui.marks[markKey(q, i)]?.r).filter(Boolean).length; return `<div><span>${q.name}</span><b><i style="width:${100 * r / q.steps.length}%"></i></b><span class="note">${r} of ${q.steps.length}</span></div>`; }).join('');
+}
+function mark(r) {
+  const k = markKey(test(), ui.step), m = ui.marks[k] ||= {};
+  m.r = m.r === r && !(r === 'bad' && m.note) ? '' : r; save(); panel(); if (r === 'bad' && m.r) $('note').focus();
+}
+const pick = (id, fn) => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (b) fn(b.dataset.k ?? +b.dataset.i); });
+const begin = i => { ui.test = i; email = ''; open(0); };
+pick('langs', k => { ui.lang = k; save(); draw(); });
+pick('devs', k => { ui.dev = k; save(); draw(); });
+pick('tests', begin);
+pick('steps', i => open(i));
+$('turn').onclick = () => { ui.wide = !ui.wide; save(); draw(); };
+$('prev').onclick = () => open(ui.step - 1);
+$('next').onclick = () => ui.step < test().steps.length - 1 ? open(ui.step + 1) : begin((ui.test + 1) % TESTS.length);
+$('back').onclick = () => open(ui.step);
+$('ok').onclick = () => mark('ok'); $('bad').onclick = () => mark('bad');
+$('note').oninput = e => { const m = ui.marks[markKey(test(), ui.step)] ||= {}; m.note = e.target.value; if (m.note.trim()) m.r = 'bad'; save(); $('bad').setAttribute('aria-pressed', m.r === 'bad'); $('ok').setAttribute('aria-pressed', m.r === 'ok'); review(); };
+$('copy').onclick = async () => {
+  const lines = ['BladeBuzz test bed review'];
+  TESTS.forEach(q => { lines.push('', q.name + ':'); q.steps.forEach((x, i) => { const m = ui.marks[markKey(q, i)]; if (m?.r) lines.push(`- ${x.title}: ${m.r === 'ok' ? 'looks right' : 'needs a change'}${m.note?.trim() && m.r === 'bad' ? '. ' + m.note.trim() : ''}`); }); if (!q.steps.some((_, i) => ui.marks[markKey(q, i)]?.r)) lines.push('- not reviewed yet'); });
+  $('out').value = lines.join('\n');
+  try { await navigator.clipboard.writeText($('out').value); $('copied').textContent = 'Copied. Paste it into the project chat.'; }
+  catch { $('out').hidden = false; $('out').select(); $('copied').textContent = 'Copy the text below and paste it into the project chat.'; }
+};
+addEventListener('message', e => { if (e.data?.bladebuzz === drawn) act(e.data); });
+let wide = 0;
+const sized = new ResizeObserver(() => { const w = $('stage').clientWidth; if (Math.abs(w - wide) > 8) { wide = w; stage(); } });
+open(ui.step); wide = $('stage').clientWidth; sized.observe($('stage'));
+}
+</script>
+</body></html>

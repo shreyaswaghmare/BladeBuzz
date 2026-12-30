@@ -122,6 +122,11 @@ def test_whole_day_for_one_skater(world):
     assert subject.startswith("Wear your skates! Heat 1, lane 2: Final A") and world.step() == []
 
 
+def test_coach_follows_a_young_athlete_without_the_parent_tick(world):
+    assert world.signup(role="coach", minor_consent=None).status_code == 200
+    assert world.row("SELECT role FROM signups WHERE active")[0] == "coach"
+
+
 def test_old_results_are_not_sent_after_a_late_signup(world):
     world.source.posted = world.source.finished = 3
     world.now = START + dt.timedelta(minutes=20)
