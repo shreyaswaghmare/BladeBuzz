@@ -230,7 +230,15 @@ function inside(form, id) {
     if (e.type === 'radio') e.checked = e.value === form[e.name]; else if (e.type === 'checkbox') e.checked = !!form[e.name]; else e.value = form[e.name];
   }
   const tell = m => parent.postMessage({...m, bladebuzz: id}, '*');
-  document.addEventListener('submit', e => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); if (e.submitter?.name) d[e.submitter.name] = e.submitter.value; tell({type: 'submit', href: e.target.getAttribute('action'), data: d}); });
+  /* The viewer may block real form submission, so the button does the work. Pressing Enter clicks it too. */
+  document.addEventListener('click', e => {
+    const b = e.target.closest('button'), f = b?.form;
+    if (!f) return;
+    e.preventDefault();
+    if (!f.reportValidity()) return;
+    const d = Object.fromEntries(new FormData(f)); if (b.name) d[b.name] = b.value;
+    tell({type: 'submit', href: f.getAttribute('action'), data: d});
+  });
   document.addEventListener('click', e => { const a = e.target.closest('a'); if (a) { e.preventDefault(); tell({type: 'link', href: a.getAttribute('href')}); } });
 }
 let drawn = 0;
