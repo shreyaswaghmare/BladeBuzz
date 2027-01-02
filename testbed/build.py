@@ -10,6 +10,7 @@ import secrets
 import shutil
 import sys
 import tempfile
+from urllib.parse import quote
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.dirname(HERE), os.path.join(os.path.dirname(HERE), "tests")]
@@ -68,7 +69,14 @@ def main(out):
             html = html.replace(token, name)
         return re.sub(r"\n\s*", "\n", html).strip()
 
-    data = {"css": open(os.path.join(os.path.dirname(HERE), "bladebuzz/static/style.css"), encoding="utf-8").read(),
+    def read(*path):
+        with open(os.path.join(*path), encoding="utf-8") as f:
+            return f.read()
+
+    static = os.path.join(os.path.dirname(HERE), "bladebuzz", "static")
+    css = re.sub(r"url\(([\w-]+\.svg)\)", lambda m: f"url(\"data:image/svg+xml,{quote(read(static, m[1]))}\")",
+                 read(static, "style.css"))
+    data = {"css": {"new": css, "old": read(HERE, "old.css")},  # old.css: the first colours, to compare
             "code": CODE, "email": EMAIL, "text": {}, "screens": {}, "mails": {},
             "people": {str(p[0]): {"name": "", "age": int(p[4][1:]) if p[4] else None} for p in fakesite.PEOPLE}}
     for lang in messages.LANGS:

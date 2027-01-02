@@ -17,14 +17,14 @@ button[aria-pressed=true],button.main{background:var(--blue);border-color:var(--
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .wrap{padding:20px max(16px,2.5vw) 48px}
 .size{display:flex;gap:12px;align-items:center;flex:1 1 260px}.size input{flex:1;min-height:44px;accent-color:var(--blue)}.size output{white-space:nowrap}
-.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:16px}
-h1{font-size:clamp(28px,1.4rem + 1vw,48px)}.top p{margin:4px 0 0;color:var(--soft);max-width:62ch}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;margin-bottom:16px}
+h1{font-size:clamp(28px,1.4rem + 1vw,48px)}.top>:first-child{flex:1 1 320px}.top p{margin:4px 0 0;color:var(--soft);max-width:62ch}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,22vw,460px);gap:20px;align-items:start}.left{grid-column:1/-1}.grid.all{grid-template-columns:minmax(0,1fr)}
 .tests{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.tests button{text-align:left;display:grid;gap:2px;padding:10px 14px;align-content:start;line-height:1.3}
 .tests small{font-weight:400;font-size:14px}.tests button:not([aria-pressed=true]) small{color:var(--soft)}
-#stage{display:flex;gap:18px;justify-content:center;align-items:flex-start;min-height:300px}
-figure{margin:0;flex:none}figcaption{text-align:center;color:var(--soft);font-size:14px;margin-top:6px}
+#stage{display:grid;gap:22px;min-height:300px}.line{display:flex;gap:18px;justify-content:center;align-items:flex-start}
+figure{margin:0;flex:none}figcaption{text-align:center;color:var(--soft);font-size:14px;margin-bottom:6px}figcaption b{display:block;color:var(--ink);font-size:16px}
 .dev{overflow:hidden;background:light-dark(#0c1a24,#54707f);position:relative;box-shadow:0 10px 30px #0c243340}
 .dev iframe{border:0;transform-origin:0 0;display:block;position:absolute;background:#eef5fa}
 .bar{position:absolute;inset:0 0 auto;background:#cfdde5;color:#26404f;display:flex;align-items:center;gap:6px;padding:0 10px;font-size:13px;white-space:nowrap;overflow:hidden}
@@ -50,6 +50,7 @@ textarea{width:100%;min-height:76px;padding:10px;font-size:16px;border:1px solid
 <div class="wrap">
 <div class="top"><div><h1>BladeBuzz test bed</h1>
 <p>Pick a test, then tap through the screens as a real person would. The competition, names and code are made up, and no email is sent.</p></div>
+<div class="row" id="looks" role="group" aria-label="Colours"></div>
 <div class="row" id="langs" role="group" aria-label="Language of the app"></div></div>
 <div class="grid" id="grid">
 <div class="left"><div class="tests" id="tests"></div><ol class="steps" id="steps"></ol></div>
@@ -132,12 +133,14 @@ const TESTS = [
 /* ---------- state ---------- */
 const mailOf = k => DATA.mails[`${ui.lang}:${k}${(s.follow || []).length > 1 ? ':n' : ''}`] || DATA.mails[`${ui.lang}:${k}`];
 const DEV = {phone: ['Phone', 390, 844], tablet: ['Tablet (iPad)', 820, 1180], desktop: ['Desktop', 1440, 900], all: ['All three'], any: ['Any size']};
+const LOOK = {both: 'Compare colours', new: 'New colours', old: 'Old colours'};
 const KEY = 'bladebuzz-testbed';
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
-const ui = {test: 0, step: 0, lang: 'en', dev: innerWidth > 1000 ? 'all' : 'phone', wide: false, w: 1024, marks: {}, ...saved};
+const ui = {test: 0, step: 0, lang: 'en', dev: innerWidth > 1000 ? 'all' : 'phone', wide: false, w: 1024, look: 'both', marks: {}, ...saved};
 if (!TESTS[ui.test]?.steps[ui.step]) ui.test = ui.step = 0;
 if (!DEV[ui.dev]) ui.dev = 'phone';
+if (!LOOK[ui.look]) ui.look = 'both';
 if (!DATA.screens[ui.lang]) ui.lang = 'en';
 let s = {}, email = '', off = false, trail = [];
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ui)); } catch {} };
@@ -250,33 +253,38 @@ function inside(form, id) {
   document.addEventListener('click', e => { const a = e.target.closest('a'); if (a) { e.preventDefault(); tell({type: 'link', href: a.getAttribute('href')}); } });
 }
 let drawn = 0;
-function doc(touch) {
+function doc(look, touch) {
   const form = JSON.stringify(s.form || {}).replace(/</g, '\\u003c');
-  return `<!doctype html><html lang="${ui.lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>${DATA.css}${s.view === 'mail' ? MAILCSS : ''}${touch ? 'html{scrollbar-width:none}' : ''}</style><body>${screen()}<script>(${inside})(${form},${drawn})<\/script></body></html>`;
+  return `<!doctype html><html lang="${ui.lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>${DATA.css[look]}${s.view === 'mail' ? MAILCSS : ''}${touch ? 'html{scrollbar-width:none}' : ''}</style><body>${screen()}<script>(${inside})(${form},${drawn})<\/script></body></html>`;
 }
 
 /* ---------- drawing ---------- */
 function stage() {
   const box = $('stage'), all = ui.dev === 'all', width = box.clientWidth, narrow = all && width < 640;
-  const names = all ? ['phone', 'tablet', 'desktop'] : [ui.dev]; drawn++;
+  const names = all ? ['phone', 'tablet', 'desktop'] : [ui.dev], looks = ui.look === 'both' ? ['new', 'old'] : [ui.look];
   const size = names.map(n => { let [, w, h] = n === 'any' ? ['', ui.w, 900] : DEV[n]; if (ui.wide && (n === 'phone' || n === 'tablet')) [w, h] = [h, w]; return {n, w, h, pad: n === 'phone' ? 12 : n === 'tablet' ? 22 : 0, top: n === 'desktop' ? 34 : 0}; });
-  box.style.flexDirection = narrow ? 'column' : 'row'; box.style.alignItems = narrow ? 'center' : 'flex-start';
+  /* One device: old and new share a row. All three: one row for each, or two columns on a narrow screen. */
+  const rows = !all ? [looks.flatMap(l => size.map(d => ({...d, l})))] : narrow ? size.map(d => looks.map(l => ({...d, l}))) : looks.map(l => size.map(d => ({...d, l})));
   const tall = Math.max(420, innerHeight - (all ? 380 : 130));
-  const total = size.reduce((a, d) => a + d.w + 2 * d.pad, 0), room = width - 18 * (size.length - 1);
-  box.replaceChildren(...size.map(d => {
-    const W = d.w + 2 * d.pad, H = d.h + 2 * d.pad + d.top;
-    /* Side by side, small devices get more room than their true size, so that they stay readable. */
-    const share = {phone: .22, tablet: .3, desktop: .48}[d.n];
-    const k = Math.min(1, all && !narrow ? room * share / W : width / W, tall / H);
-    const f = document.createElement('figure'), v = document.createElement('div'), i = document.createElement('iframe');
-    v.className = 'dev'; v.style.cssText = `width:${W * k}px;height:${H * k}px;border-radius:${(d.n === 'phone' ? 48 : d.n === 'tablet' ? 34 : 10) * k}px`;
-    i.title = DEV[d.n][0] + ' preview'; i.srcdoc = doc(d.n !== 'desktop');
-    i.style.cssText = `width:${d.w}px;height:${d.h}px;left:${d.pad * k}px;top:${(d.pad + d.top) * k}px;transform:scale(${k});border-radius:${d.n === 'phone' ? 36 : d.n === 'tablet' ? 14 : 0}px`;
-    if (d.top) { const b = document.createElement('div'); b.className = 'bar'; b.style.height = d.top * k + 'px'; b.innerHTML = k > .5 ? '<i></i><i></i><i></i>' : ''; v.append(b); }
-    v.append(i);
-    const c = document.createElement('figcaption'); c.textContent = d.n === 'any' ? 'Drag the slider to change the width' : `${DEV[d.n][0]}, ${d.w} x ${d.h}`;
-    f.append(v, c); return f;
+  drawn++;
+  box.replaceChildren(...rows.map(row => {
+    const line = document.createElement('div'); line.className = 'line';
+    line.append(...row.map(d => device(d, {phone: .22, tablet: .3, desktop: .48}[all && !narrow ? d.n : ''] || 1 / row.length, width - 18 * (row.length - 1), tall)));
+    return line;
   }));
+}
+/* Side by side, small devices get more room than their true size, so that they stay readable. */
+function device(d, share, room, tall) {
+  const W = d.w + 2 * d.pad, H = d.h + 2 * d.pad + d.top, k = Math.min(1, room * share / W, tall / H);
+  const f = document.createElement('figure'), v = document.createElement('div'), i = document.createElement('iframe');
+  v.className = 'dev'; v.style.cssText = `width:${W * k}px;height:${H * k}px;border-radius:${(d.n === 'phone' ? 48 : d.n === 'tablet' ? 34 : 10) * k}px`;
+  i.title = `${DEV[d.n][0]} preview, ${LOOK[d.l].toLowerCase()}`; i.srcdoc = doc(d.l, d.n !== 'desktop');
+  i.style.cssText = `width:${d.w}px;height:${d.h}px;left:${d.pad * k}px;top:${(d.pad + d.top) * k}px;transform:scale(${k});border-radius:${d.n === 'phone' ? 36 : d.n === 'tablet' ? 14 : 0}px`;
+  if (d.top) { const b = document.createElement('div'); b.className = 'bar'; b.style.height = d.top * k + 'px'; b.innerHTML = k > .5 ? '<i></i><i></i><i></i>' : ''; v.append(b); }
+  v.append(i);
+  const c = document.createElement('figcaption');
+  c.innerHTML = `<b>${LOOK[d.l]}</b>${d.n === 'any' ? '' : `${DEV[d.n][0]}, ${d.w} x ${d.h}`}`;
+  f.append(c, v); return f;
 }
 const press = (id, items, on) => $(id).innerHTML = items.map(([k, t]) => `<button data-k="${k}" aria-pressed="${k === on}">${t}</button>`).join('');
 const markKey = (t, i) => `${t.id}:${key(t.steps[i])}:${t.steps.slice(0, i).filter(x => key(x) === key(t.steps[i])).length}`;
@@ -285,6 +293,7 @@ function panel() {
   const t = test(), x = step(), n = t.steps.length, m = ui.marks[markKey(t, ui.step)] || {};
   $('grid').classList.toggle('all', ui.dev === 'all');
   press('langs', [['en', 'English'], ['hi', 'हिन्दी']], ui.lang);
+  press('looks', Object.entries(LOOK), ui.look);
   press('devs', Object.entries(DEV).map(([k, v]) => [k, v[0]]), ui.dev);
   $('turn').hidden = ui.dev === 'desktop' || ui.dev === 'any'; $('size').hidden = ui.dev !== 'any'; $('w').value = ui.w; $('wout').textContent = ui.w + ' px'; $('turn').setAttribute('aria-pressed', ui.wide);
   $('tests').innerHTML = TESTS.map((q, i) => `<button data-i="${i}" aria-pressed="${i === ui.test}"><span>${q.name}</span><small>${q.who}</small></button>`).join('');
@@ -309,14 +318,16 @@ function mark(r) {
 const pick = (id, fn) => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (b) fn(b.dataset.k ?? +b.dataset.i); });
 const begin = i => { ui.test = i; email = ''; open(0); };
 pick('langs', k => { ui.lang = k; save(); draw(); });
+pick('looks', k => { ui.look = k; save(); draw(); });
 pick('devs', k => { ui.dev = k; save(); draw(); });
 pick('tests', begin);
 pick('steps', i => open(i));
 $('turn').onclick = () => { ui.wide = !ui.wide; save(); draw(); };
 $('w').oninput = e => { /* resizes the open screen, so nothing typed is lost */
   ui.w = +e.target.value; $('wout').textContent = ui.w + ' px'; save();
-  const v = $('stage').querySelector('.dev'), i = v.firstElementChild, k = Math.min(1, $('stage').clientWidth / ui.w, Math.max(460, innerHeight - 130) / 900);
-  v.style.width = ui.w * k + 'px'; v.style.height = 900 * k + 'px'; i.style.width = ui.w + 'px'; i.style.transform = `scale(${k})`;
+  const all = $('stage').querySelectorAll('.dev'), room = ($('stage').clientWidth - 18 * (all.length - 1)) / all.length;
+  const k = Math.min(1, room / ui.w, Math.max(420, innerHeight - 130) / 900);
+  for (const v of all) { const i = v.firstElementChild; v.style.width = ui.w * k + 'px'; v.style.height = 900 * k + 'px'; i.style.width = ui.w + 'px'; i.style.transform = `scale(${k})`; }
 };
 $('prev').onclick = () => open(ui.step - 1);
 $('next').onclick = () => ui.step < test().steps.length - 1 ? open(ui.step + 1) : begin((ui.test + 1) % TESTS.length);
