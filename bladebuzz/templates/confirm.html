@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block langs %}{% endblock %}
+{% block body %}
+<h1>{{ t.is_this }}</h1>
+{% if error %}<p class="error" role="alert">{{ t[error] }}</p>{% endif %}
+<form class="split" method="post" action="/signup">
+  <div>
+  <input type="hidden" name="lang" value="{{ lang }}">
+  <input type="hidden" name="comp" value="{{ comp.id }}"><input type="hidden" name="bib" value="{{ form.bib }}">
+  {% if me %}<input type="hidden" name="me" value="{{ me.token }}">{% endif %}
+  {% for p in people %}
+  <label class="card">
+    <input type="radio" name="who" value="{{ p.skater_id }}|{{ p.category }}" required{% if people|length == 1 %} checked{% endif %}>
+    <span><strong>{{ p.name }}</strong>{{ t.bib }} {{ p.bib }}<br>{{ p.category }}<br>{{ comp.name }}</span>
+  </label>
+  {% endfor %}
+  <fieldset><legend>{{ t.who }}</legend>
+    {% for r in roles %}<label class="line"><input type="radio" name="role" value="{{ r }}" required{% if form.role == r %} checked{% endif %}> {{ t[r] }}</label>{% endfor %}
+  </fieldset>
+  </div>
+  <div class="side">
+  {% if ask_year %}
+  <div class="if-mine">
+  <label for="year">{{ t.birth_year }}</label>
+  <input id="year" name="birth_year" inputmode="numeric" maxlength="4" value="{{ form.birth_year or '' }}" aria-describedby="year-help">
+  <small id="year-help">{{ t.birth_help }}</small>
+  </div>
+  {% endif %}
+  {% if ask_minor %}
+  <div class="if-child"><label class="line"><input type="checkbox" name="minor_consent" value="1"> <span>{{ t.minor }}</span></label></div>
+  {% endif %}
+  {% if not me %}
+  <label for="email">{{ t.email }}</label>
+  <input id="email" name="email" type="email" required autocomplete="email" maxlength="254" value="{{ form.email or '' }}">
+  <label class="line"><input type="checkbox" name="consent" value="1" required{% if form.consent %} checked{% endif %}> <span>{{ t.consent }} <a href="/terms?lang={{ lang }}" target="_blank">{{ t.terms }}</a></span></label>
+  {% endif %}
+  <button>{{ t.follow if me else t.send_code }}</button>
+  <a class="second" href="/?lang={{ lang }}{% if me %}&amp;me={{ me.token }}{% endif %}">{{ t.back }}</a>
+  </div>
+</form>
+{% endblock %}

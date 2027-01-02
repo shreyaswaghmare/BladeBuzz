@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block langs %}<nav>{% for code, label in langs.items() %}<a href="/?lang={{ code }}{% if me %}&amp;me={{ me.token }}{% endif %}" lang="{{ code }}"{% if code == lang %} aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}</nav>{% endblock %}
+{% block body %}
+<div class="split">
+<h1>{{ t.add if me else t.tagline }}</h1>
+<div class="side">
+{% if error %}<p class="error" role="alert">{{ t[error].format(**values) }}</p>{% endif %}
+{% if comps %}
+<form method="post" action="/find">
+  <input type="hidden" name="lang" value="{{ lang }}">
+  {% if me %}<input type="hidden" name="me" value="{{ me.token }}">{% endif %}
+  <label for="comp">{{ t.competition }}</label>
+  {% set chosen = form.comp or (me.comp|string if me else "") %}
+  <select id="comp" name="comp" required>
+    <option value="">{{ t.choose }}</option>
+    {% for c in comps %}<option value="{{ c.id }}"{% if chosen == c.id|string %} selected{% endif %}>{{ c.name }}, {{ c.start[8:] }}.{{ c.start[5:7] }}. - {{ c.end[8:] }}.{{ c.end[5:7] }}.</option>{% endfor %}
+  </select>
+  <label for="bib">{{ t.bib }}</label>
+  <input id="bib" name="bib" required inputmode="numeric" maxlength="10" value="{{ form.bib or '' }}">
+  <button>{{ t.next }}</button>
+  {% if me %}<a class="second" href="/me/{{ me.token }}?lang={{ lang }}">{{ t.mine }}</a>{% endif %}
+</form>
+{% else %}<p>{{ t.none }}</p>{% endif %}
+</div>
+<div class="more"><h2>{{ t.what }}</h2>
+<ul>{% for x in t.done_list %}<li>{{ x }}</li>{% endfor %}</ul></div>
+</div>
+{% endblock %}

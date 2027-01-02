@@ -1,0 +1,21 @@
+[Unit]
+Description=BladeBuzz race alerts
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=bladebuzz
+WorkingDirectory=/opt/bladebuzz
+EnvironmentFile=/etc/bladebuzz.env
+ExecStart=/opt/bladebuzz/venv/bin/python -m bladebuzz serve
+Restart=always
+RestartSec=5
+StateDirectory=bladebuzz
+StateDirectoryMode=0700
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

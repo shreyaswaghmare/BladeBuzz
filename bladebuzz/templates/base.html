@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>BladeBuzz</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="/?lang={{ lang }}">Blade<b>Buzz</b></a>
+  {% block langs %}<nav>{% for code, label in langs.items() %}<a href="?lang={{ code }}" lang="{{ code }}"{% if code == lang %} aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}</nav>{% endblock %}
+</header>
+<main>{% block body %}{% endblock %}</main>
+<footer><a href="/terms?lang={{ lang }}">{{ t.terms }}</a></footer>
+</body>
+</html>

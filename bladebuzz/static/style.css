@@ -1,0 +1,69 @@
+:root { --ink:#0b2a3f; --soft:#4a6676; --line:#bcd9e2; --ice:#e6f4f8; --card:#fff; --field:#f2fafc; --go:#00707f; --bad:#b3202c; --night:#0b2a3f; --coral:#ff6a5b; --rink:url(rink.svg); color-scheme:light dark; }
+@media (prefers-color-scheme:dark) { :root { --ink:#e6f4f8; --soft:#a3c0cc; --line:#2b4f61; --ice:#071a27; --card:#0f2c3d; --field:#0a2231; --go:#5fd0df; --bad:#ffa39b; --night:#04121c; --rink:url(rink-dark.svg); } }
+* { box-sizing:border-box; min-width:0; }
+/* Text, spacing and columns grow with the screen. */
+html { font-size:clamp(16px, 15px + .4vw, 22px); -webkit-text-size-adjust:100%; }
+body { margin:0; min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; background:var(--ice); color:var(--ink); font:1rem/1.5 system-ui,"Noto Sans Devanagari",sans-serif; overflow-wrap:break-word; }
+header,main,footer { width:100%; max-width:74rem; margin:0 auto; padding:1rem clamp(1rem, 5vw, 4rem); }
+main { flex:1; }
+header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; }
+.brand { font-size:1.35rem; text-decoration:none; color:var(--ink); font-weight:400; }
+nav a { display:inline-block; padding:8px 10px; color:var(--soft); text-decoration:none; border-radius:8px; }
+nav a[aria-current] { color:var(--ink); font-weight:600; background:var(--card); }
+h1 { font-size:clamp(1.5rem, 1.1rem + 1.9vw, 2.7rem); line-height:1.2; margin:.5rem 0 1.2rem; text-wrap:balance; }
+h2 { font-size:1.15rem; margin:1.6rem 0 .5rem; }
+label,legend { display:block; font-weight:600; margin:1.1rem 0 .4rem; padding:0; }
+input:not([type=radio],[type=checkbox]),select { width:100%; min-height:3rem; padding:.6rem .75rem; font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:10px; }
+input[type=radio],input[type=checkbox] { width:1.2rem; height:1.2rem; margin:.15rem 0 0; flex:none; accent-color:var(--go); }
+fieldset { border:0; margin:0; padding:0; }
+small { display:block; color:var(--soft); margin-top:4px; font-size:.85rem; }
+.line { display:flex; gap:.75rem; font-weight:400; margin:0; padding:.45rem 0; }
+.card { display:flex; gap:.75rem; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:1rem; font-weight:400; margin:0 0 .75rem; }
+.card span { flex:1; } .card strong { display:block; font-size:1.2rem; }
+button,.button { width:100%; min-height:3rem; margin-top:1.4rem; font:600 1rem system-ui,sans-serif; color:#fff; background:#00707f; border:0; border-radius:10px; cursor:pointer; }
+.second { display:block; text-align:center; padding:.85rem; }
+a { color:var(--go); } :focus-visible { outline:3px solid var(--go); outline-offset:2px; }
+.error { color:var(--bad); font-weight:600; border:1px solid; border-radius:10px; padding:.75rem; margin:0 0 1rem; }
+.otp { font-size:1.5rem !important; letter-spacing:.3em; }
+li { margin:.5rem 0; } ul { padding-left:1.3rem; } footer { font-size:.9rem; }
+.people { list-style:none; padding:0; margin:0; } .people li { display:flex; justify-content:space-between; align-items:center; gap:.75rem; padding:.65rem 0; margin:0; border-bottom:1px solid var(--line); }
+.small { width:auto; min-height:44px; margin:0; padding:0 .9rem; color:var(--go); background:none; border:1px solid var(--line); }
+.if-mine,.if-child { display:none; }
+form:has(input[value=self]:checked, input[value=child]:checked) .if-mine, form:has(input[value=child]:checked) .if-child { display:block; }
+@supports not selector(:has(a)) { .if-mine,.if-child { display:block; } }
+.button { display:block; padding:.75rem; text-align:center; text-decoration:none; }
+.link { background:none; color:var(--go); font-weight:400; text-decoration:underline; }
+/* From a tablet up: two columns, with the form on a card. */
+@media (min-width:700px) {
+  main { display:flex; flex-direction:column; justify-content:center; }
+  .split { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0 clamp(1.5rem, 5vw, 5rem); align-items:start; }
+  .side { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:clamp(1.2rem, 2.5vw, 2.2rem); }
+  .side > :first-child, .side > form > label:first-of-type { margin-top:0; }
+  .side input:not([type=radio],[type=checkbox]), .side select { background:var(--field); }
+  h1 + .side { grid-column:2; grid-row:1 / span 2; } .more { grid-column:1; }
+  .terms { columns:2; column-gap:clamp(1.5rem, 5vw, 5rem); } .terms li { break-inside:avoid; margin:0 0 .8rem; }
+}
+/* A tablet held upright: one wide column with larger text, so the screen is filled. */
+@media (min-width:700px) and (max-width:1100px) and (orientation:portrait) {
+  html { font-size:clamp(22px, 3.2vw, 30px); }
+  header,main,footer { padding-inline:clamp(2rem, 7vw, 5rem); }
+  .split { display:flex; flex-direction:column; align-items:stretch; gap:1.6rem; }
+  .split > h1, .split h1 { margin-bottom:0; }
+  .terms { columns:1; }
+}
+/* A tablet on its side. */
+@media (min-width:900px) and (max-width:1400px) and (orientation:landscape) { html { font-size:clamp(20px, 1.9vw, 24px); } }
+/* Ice skating look: a dark rink board on top, a short track turn at the bottom, snowflake bullets. */
+body { background:var(--rink) right bottom / max(56rem, 100%) auto no-repeat var(--ice); }
+header { max-width:none; padding-inline:max(clamp(1rem, 5vw, 4rem), calc((100% - 74rem) / 2 + clamp(1rem, 5vw, 4rem))); color:#fff; background:linear-gradient(100deg, var(--night) 45%, #0d5468); border-bottom:5px solid var(--coral); }
+.brand { display:flex; align-items:center; gap:.6rem; color:#fff; }
+.brand::before { content:""; width:2.6rem; height:1.8rem; background:url(skate.svg) center / contain no-repeat; }
+.brand b { color:#8fe3ee; margin-left:-.6rem; }
+nav a { color:#cfe6ee; } nav a[aria-current] { color:var(--night); background:#dff4f8; }
+header :focus-visible { outline-color:#fff; }
+main ul:not(.people) { list-style-image:url(flake.svg); }
+.card { box-shadow:0 6px 24px #0b2a3f14; }
+@media (min-width:700px) { .side { box-shadow:0 6px 24px #0b2a3f14; } }
+button,.button { box-shadow:0 3px 0 #004c57; } button:active,.button:active { transform:translateY(2px); box-shadow:0 1px 0 #004c57; }
+.small,.link { box-shadow:none; } .small { background:var(--card); }
+footer { padding-bottom:clamp(10.5rem, 15vw, 14rem); }
