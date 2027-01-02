@@ -131,7 +131,8 @@ class LiveSite:
             if old:
                 return old[1:]
             raise
-        self.schedules[comp["id"]] = (now, parser.parse_schedule(html), parser.parse_categories(html))
+        self.schedules[comp["id"]] = (now, parser.parse_schedule(html, dt.date.fromisoformat(comp["start"])),
+                                     parser.parse_categories(html))
         return self.schedules[comp["id"]][1:]
 
     def read(self, comp, followed, now):

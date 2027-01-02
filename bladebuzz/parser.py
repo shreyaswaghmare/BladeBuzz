@@ -194,7 +194,8 @@ def parse_races(html: str) -> list[Race]:
                 bib=_clean(cells[3].get_text()).rstrip("."), name=who[1], skater_id=who[0],
                 lane=_clean(cells[2].get_text()).strip("()"),
                 place=_clean(cells[0].get_text()).strip("-"),
-                qualified=_clean(cells[1].get_text()), time=time, status=m[2]))
+                qualified=_clean(cells[1].get_text()), time=time,
+                status="" if m[2].lower() == "seeded" else m[2]))  # "seeded": listed, not raced yet
     return races
 
 
@@ -203,7 +204,8 @@ MONTHS = ["january", "february", "march", "april", "may", "june", "july", "augus
           "september", "october", "november", "december"]
 
 
-def parse_schedule(html: str) -> list[Block]:
+def parse_schedule(html: str, start: dt.date | None = None) -> list[Block]:
+    """Some organisers leave the date out of "2. DAY". Then the days are counted from `start`."""
     out, day = [], None
     for tr in _main(html).find_all("tr"):
         if tr.get("id") == "expl":
@@ -211,9 +213,13 @@ def parse_schedule(html: str) -> list[Block]:
         cells = [_cell(td) for td in tr.find_all("td", recursive=False)]
         if len(cells) < 4:
             continue
+        number = re.match(r"(\d+) ?\. ?D ?A ?Y\b", cells[2])
         if m := DAY.search(cells[3]):
             if m[2].lower() in MONTHS:
                 day = dt.date(int(m[3]), MONTHS.index(m[2].lower()) + 1, int(m[1]))
+            continue
+        if number:
+            day = start + dt.timedelta(days=int(number[1]) - 1) if start else None
             continue
         t = re.fullmatch(r"(\d{1,2}):(\d\d)", cells[0])
         time = dt.time(int(t[1]) % 24, int(t[2])) if t else None

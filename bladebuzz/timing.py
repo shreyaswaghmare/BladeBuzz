@@ -6,6 +6,7 @@ over the gap, then moved by how far ahead or behind the event really is.
 from __future__ import annotations
 
 import datetime as dt
+import re
 from dataclasses import dataclass
 from zoneinfo import ZoneInfo
 
@@ -45,7 +46,8 @@ def _minutes(b: Block) -> list[float]:
     if b.first is not None:
         return [2.5 + b.distance_m / 500] * (b.last - b.first + 1)
     if _long_break(b):
-        return [45.0]
+        given = re.search(r"(\d+) ?min", b.label.lower())  # "Break 30 min"
+        return [float(given[1]) if given else 45.0]
     label = b.label.lower()
     return [10.0] if any(w in label for w in ("resurf", "ice res", "ijsverz", "eis")) else [0.0]
 

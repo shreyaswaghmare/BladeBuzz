@@ -69,8 +69,8 @@ def category(name, races=RACES, posted=99, finished=99, lanes=None):
         for place, qual, lane, sid, time in rows:
             lane = (lanes or {}).get((number, sid), lane)
             if number > finished:
-                place = qual = time = ""
-            span = " colspan='2'" if time.startswith("NT") else ""
+                place, qual, time = "-", "", "seeded&nbsp;<small>&nbsp;</small>"
+            span = " colspan='2'" if time.startswith(("NT", "seeded")) else ""
             speed = "" if span else "<td><small>30.0</small></td>"
             out += (f"<tr><td align=center>{place}</td><td><small>{qual}</small></td><td align=center>({lane})</td>"
                     f"<td align=right>{WHO[sid][0]}.&nbsp;</td>{name_cell(sid)}<td>IND</td><td></td>"

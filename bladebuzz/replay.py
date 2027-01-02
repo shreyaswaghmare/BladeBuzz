@@ -49,7 +49,7 @@ class ReplaySource:
         self.comp = next(c for c in parser.parse_competitions(self.home()) if c.id == comp_id)
         self.zone = ZoneInfo(ZONES[self.comp.country])
         schedule = self._read("schedule.html")
-        self.plan = build_plan(parser.parse_schedule(schedule))
+        self.plan = build_plan(parser.parse_schedule(schedule, self.comp.start))
         self.pages = {}
         races = []
         for name, (cat, _) in parser.parse_categories(schedule).items():
@@ -114,8 +114,12 @@ class ReplaySource:
             blank = row
             if race and "skaterid" in row:
                 cells = re.split(r"(?=<td\b)", row)
-                for i in (1, 2, 8, 9):  # place, qualified, time, speed
-                    cells[i] = re.sub(r"(?s)>.*</td>", "></td>", cells[i])
+                # No place, no "qualified", and the word "seeded" across the time and speed cells.
+                cells[1] = re.sub(r"(?s)>.*</td>", ">-</td>", cells[1])
+                cells[2] = re.sub(r"(?s)>.*</td>", "></td>", cells[2])
+                if "colspan" not in cells[8]:
+                    del cells[9]
+                cells[8] = "<td colspan='2'>seeded&nbsp;<small>&nbsp;</small></td>"
                 blank = "".join(cells)
             parts.append((race, blank, row))
             pos = m.end()

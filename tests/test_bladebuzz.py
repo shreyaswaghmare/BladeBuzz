@@ -76,6 +76,14 @@ def test_parser_reads_every_part():
     assert not any(e.done for r in waiting for e in r.entries)
 
 
+def test_schedule_without_dates_counts_the_days():
+    html = (fakesite.schedule().replace("Saturday, 26th of December, 2026", "")
+            .replace("Ice Resurface (Track)", "Break 30 min"))
+    assert all(b.day == dt.date(2026, 12, 26) for b in parser.parse_schedule(html, dt.date(2026, 12, 26)))
+    assert build_plan(parser.parse_schedule(html, dt.date(2026, 12, 26)))[4].start == dt.datetime(2026, 12, 26, 11, 40)
+    assert build_plan(parser.parse_schedule(html)) == {}
+
+
 def test_competition_name_and_new_year():
     c = parser.parse_competitions(fakesite.home("30.12.", "02.01.2027"))[0]
     assert (c.name, c.start, c.end) == ("Test Cup, IND", dt.date(2026, 12, 30), dt.date(2027, 1, 2))
