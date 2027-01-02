@@ -35,7 +35,7 @@ form:has(input[value=self]:checked, input[value=child]:checked) .if-mine, form:h
 .link { background:none; color:var(--go); font-weight:400; text-decoration:underline; }
 /* From a tablet up: two columns, with the form on a card. */
 @media (min-width:700px) {
-  main { padding-top:clamp(1rem, 4vw, 4rem); }
+  main { display:flex; flex-direction:column; justify-content:center; }
   .split { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0 clamp(1.5rem, 5vw, 5rem); align-items:start; }
   .side { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:clamp(1.2rem, 2.5vw, 2.2rem); }
   .side > :first-child, .side > form > label:first-of-type { margin-top:0; }
@@ -43,3 +43,13 @@ form:has(input[value=self]:checked, input[value=child]:checked) .if-mine, form:h
   h1 + .side { grid-column:2; grid-row:1 / span 2; } .more { grid-column:1; }
   .terms { columns:2; column-gap:clamp(1.5rem, 5vw, 5rem); } .terms li { break-inside:avoid; margin:0 0 .8rem; }
 }
+/* A tablet held upright: one wide column with larger text, so the screen is filled. */
+@media (min-width:700px) and (max-width:1100px) and (orientation:portrait) {
+  html { font-size:clamp(22px, 3.2vw, 30px); }
+  header,main,footer { padding-inline:clamp(2rem, 7vw, 5rem); }
+  .split { display:flex; flex-direction:column; align-items:stretch; gap:1.6rem; }
+  .split > h1, .split h1 { margin-bottom:0; }
+  .terms { columns:1; }
+}
+/* A tablet on its side. */
+@media (min-width:900px) and (max-width:1400px) and (orientation:landscape) { html { font-size:clamp(20px, 1.9vw, 24px); } }

@@ -103,23 +103,23 @@ def test_whole_day_for_one_skater(world):
     assert world.step() == []
     world.source.posted = 3
     (to, subject, body), = world.step()
-    assert (to, subject) == ("a@example.com", "Heat 1, lane 2: Heats, 500 m")
-    assert "BRAVO Bela (Bib 2)" in body and "Race: 1" in body
+    assert (to, subject) == ("a@example.com", "ALPHA Asha: heat 1, lane 2, Heats, 500 m")
+    assert "BRAVO Bela (Bib 2)" in body and "Event: 1\n" in body and "Category: JUNIOR E GIRLS, Heats, 500 m" in body and "not responsible for a missed race" in body
     assert world.step() == []  # only once
     world.source.lanes = {(1, 901): 1, (1, 902): 2}
-    assert world.step()[0][1] == "CHANGED: now heat 1, lane 1: Heats, 500 m"
+    assert world.step()[0][1] == "ALPHA Asha: heat 1, lane 1 (CHANGED), Heats, 500 m"
     world.now = START - dt.timedelta(minutes=16)
     assert world.step(0) == []
-    assert world.step(1)[0][1] == "Wear your skates! Race 1, heat 1, lane 1"
+    assert world.step(1)[0][1] == "ALPHA Asha: heat 1, lane 1. Wear your skates! Heats, 500 m"
     assert world.step(1) == []
     world.now = START + dt.timedelta(minutes=5)
     world.source.finished = 1
     assert world.step() == []  # wait until the result stays the same
     subject, body = world.step()[0][1:]
-    assert subject == "Result: place 1, Heats, 500 m" and "Time: 55.100" in body and "Next round: Final" in body
+    assert subject == "ALPHA Asha: heat 1, lane 1. Result: place 1, Heats, 500 m" and "Time: 55.100" in body and "Next round: Final" in body
     world.source.posted, world.now = 6, START + dt.timedelta(minutes=30)
     subject, body = world.step()[0][1:]  # close already: heat and skates in one email
-    assert subject.startswith("Wear your skates! Heat 1, lane 2: Final A") and world.step() == []
+    assert subject.startswith("ALPHA Asha: heat 1, lane 2. Wear your skates! Final A") and world.step() == []
 
 
 def test_coach_follows_a_young_athlete_without_the_parent_tick(world):
@@ -254,7 +254,7 @@ def test_stop_link_needs_the_button(world):
 def test_hindi(world):
     world.signup(lang="hi")
     world.source.posted = 3
-    assert world.step()[0][1] == "हीट 1, लेन 2: हीट्स, 500 m"
+    assert world.step()[0][1] == "ALPHA Asha: हीट 1, लेन 2, हीट्स, 500 m"
     assert messages.TEXT["en"].keys() == messages.TEXT["hi"].keys()
     for key, text in messages.TEXT["en"].items():
         if isinstance(text, str):

@@ -195,10 +195,10 @@ def run_replay(comp_id, folder, step=45) -> bool:
     # Compare the emails with what really happened.
     got: dict[tuple, list] = {}
     for at, to, subject, body in mail.mails:
-        race = int(re.search(r"^Race: (\d+)", body, re.M)[1])
+        race = int(re.search(r"^Event: (\d+)", body, re.M)[1])
         lane = re.search(r"^Lane: (\S+)", body, re.M)[1]
-        kind = ("result" if subject.startswith("Result") else "change" if subject.startswith("CHANGED") else
-                "skates" if subject.startswith("Wear") and "is in the next" not in body else "heat")
+        kind = ("result" if ". Result" in subject else "change" if "(CHANGED)" in subject else
+                "skates" if "Wear your skates!" in subject and "is in the next" not in body else "heat")
         got.setdefault((int(to.split("@")[0]), race), []).append(
             (kind, at, lane, "skates" in body.lower().split("event:")[0], body))
     wrong, delays, result_delays, leads = [], [], [], []
