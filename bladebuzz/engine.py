@@ -173,5 +173,7 @@ class Engine:
 
     def _send(self, c, comp, s, kind, template, race, me, eta, now, soon=False):
         stop = f"{self.cfg.base_url}/stop/{s['token']}"
-        subject, body = messages.race_email(template, s, comp, race, me, eta, now, self.cfg.base_url, soon)
+        several = c.execute("SELECT count(DISTINCT skater_id) FROM signups WHERE email=? AND active",
+                            (s["email"],)).fetchone()[0] > 1
+        subject, body = messages.race_email(template, s, comp, race, me, eta, now, self.cfg.base_url, soon, several)
         queue(c, now, kind, s["email"], subject, body, s["token"], stop)

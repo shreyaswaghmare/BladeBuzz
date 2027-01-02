@@ -49,9 +49,9 @@ def test_whole_way_from_signup_to_result(tmp_path):
     assert w.signup(**form, birth_year="2015").status_code == 200
     assert w.step() == []
     pages.posted = 1
-    assert w.step()[0][1] .endswith(": heat 1, lane 2, Semi-final, 500 m")
+    assert w.step()[0][1] .endswith("Heat 1, lane 2, Semi-final, 500 m")
     w.now = dt.datetime(2026, 12, 30, 9, 45, tzinfo=UTC)
-    assert w.step()[0][1].endswith(": heat 1, lane 2. Wear your skates! Semi-final, 500 m")
+    assert w.step()[0][1].endswith("Heat 1, lane 2. Wear your skates! Semi-final, 500 m")
     pages.done = True
     w.step()
     subject, body = w.step()[0][1:]

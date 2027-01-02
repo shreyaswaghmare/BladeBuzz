@@ -102,12 +102,22 @@ def main(out):
             s["stop" + bib] = body(web_.get(f"/stop/{token}?lang={lang}"))
         s["stopped"] = body(app.test_client().get(f"/stop/none?lang={lang}"))
 
+    # The same people again, each from an address that also follows someone else: the name leads the subject.
+    with db.open() as c:
+        for token, name in list(tokens.items()):
+            s = dict(c.execute("SELECT * FROM signups WHERE token=?", (token,)).fetchone())
+            s |= {"token": token + "-n", "email": "n" + s["email"]}
+            tokens[s["token"]] = name
+            for row in (s, s | {"token": token + "-x", "skater_id": 1}):
+                c.execute(f"INSERT INTO signups({','.join(row)}) VALUES({','.join('?' * len(row))})", list(row.values()))
+
     def tick(kind, *, at=None, minutes=1.0):
         clock["now"] = at if at else clock["now"] + dt.timedelta(minutes=minutes)
         engine.tick(clock["now"])
         for m in post():
-            lang, bib = m[0][:2], m[0][2:m[0].index("@")]
-            key = f"{lang}:{kind}:{bib}"
+            who = m[0][:m[0].index("@")]
+            several, who = who[0] == "n", who.removeprefix("n")
+            key = f"{who[:2]}:{kind}:{who[2:]}{':n' if several else ''}"
             assert kind, m
             data["mails"].setdefault(key, m)
 
@@ -127,7 +137,7 @@ def main(out):
 
     zone = dt.timezone(dt.timedelta(hours=5, minutes=30))
     for key, (_, subject, text, at) in data["mails"].items():
-        for token, name in tokens.items():
+        for token, name in sorted(tokens.items(), key=lambda x: -len(x[0])):
             text = text.replace(token, name)
         data["mails"][key] = {"subject": subject, "body": text, "at": at.astimezone(zone).strftime("%H:%M")}
     shutil.rmtree(folder)

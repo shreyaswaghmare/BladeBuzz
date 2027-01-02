@@ -61,10 +61,10 @@ TEXT = {
         ],
         # emails
         "s_otp": "{otp} is your BladeBuzz code", "b_otp": "Your BladeBuzz code is {otp}.\n\nIt works for 10 minutes. If you did not ask for it, ignore this email.",
-        "s_heat": "{name}: heat {heat}, lane {lane}, {round}, {distance}", "s_heat_soon": "{name}: heat {heat}, lane {lane}. Wear your skates! {round}, {distance}",
-        "s_change": "{name}: heat {heat}, lane {lane} (CHANGED), {round}, {distance}",
-        "s_skates": "{name}: heat {heat}, lane {lane}. Wear your skates! {round}, {distance}",
-        "s_result": "{name}: heat {heat}, lane {lane}. Result: {outcome}, {round}, {distance}", "s_result_changed": "{name}: heat {heat}, lane {lane}. Result corrected: {outcome}, {round}, {distance}",
+        "s_heat": "heat {heat}, lane {lane}, {round}, {distance}", "s_heat_soon": "heat {heat}, lane {lane}. Wear your skates! {round}, {distance}",
+        "s_change": "heat {heat}, lane {lane} (CHANGED), {round}, {distance}",
+        "s_skates": "heat {heat}, lane {lane}. Wear your skates! {round}, {distance}",
+        "s_result": "heat {heat}, lane {lane}. Result: {outcome}, {round}, {distance}", "s_result_changed": "heat {heat}, lane {lane}. Result corrected: {outcome}, {round}, {distance}",
         "i_heat": "{name} is in the next race list.", "i_change": "The race list has changed for {name}. Please use these details.",
         "i_skates": "Time for {name} to wear skates.", "i_soon": "The race is close. Wear your skates now.",
         "i_result": "{name} has finished a race.", "i_result_changed": "The result for {name} was corrected.",
@@ -131,10 +131,10 @@ TEXT = {
             "रेस की जानकारी shorttracklive.info और shorttrackonline.info से आती है।",
         ],
         "s_otp": "आपका BladeBuzz कोड {otp} है", "b_otp": "आपका BladeBuzz कोड {otp} है।\n\nयह 10 मिनट तक चलेगा। अगर आपने यह कोड नहीं माँगा, तो इस ईमेल को अनदेखा करें।",
-        "s_heat": "{name}: हीट {heat}, लेन {lane}, {round}, {distance}", "s_heat_soon": "{name}: हीट {heat}, लेन {lane}। स्केट्स पहन लें! {round}, {distance}",
-        "s_change": "{name}: हीट {heat}, लेन {lane} (बदलाव), {round}, {distance}",
-        "s_skates": "{name}: हीट {heat}, लेन {lane}। स्केट्स पहन लें! {round}, {distance}",
-        "s_result": "{name}: हीट {heat}, लेन {lane}। नतीजा: {outcome}, {round}, {distance}", "s_result_changed": "{name}: हीट {heat}, लेन {lane}। नतीजा सुधारा गया: {outcome}, {round}, {distance}",
+        "s_heat": "हीट {heat}, लेन {lane}, {round}, {distance}", "s_heat_soon": "हीट {heat}, लेन {lane}। स्केट्स पहन लें! {round}, {distance}",
+        "s_change": "हीट {heat}, लेन {lane} (बदलाव), {round}, {distance}",
+        "s_skates": "हीट {heat}, लेन {lane}। स्केट्स पहन लें! {round}, {distance}",
+        "s_result": "हीट {heat}, लेन {lane}। नतीजा: {outcome}, {round}, {distance}", "s_result_changed": "हीट {heat}, लेन {lane}। नतीजा सुधारा गया: {outcome}, {round}, {distance}",
         "i_heat": "{name} का नाम नई रेस सूची में है।", "i_change": "{name} की रेस सूची बदल गई है। कृपया यह नई जानकारी देखें।",
         "i_skates": "{name} के स्केट्स पहनने का समय हो गया है।", "i_soon": "रेस जल्द है। अभी स्केट्स पहन लें।",
         "i_result": "{name} की रेस पूरी हो गई है।", "i_result_changed": "{name} का नतीजा सुधारा गया है।",
@@ -208,7 +208,8 @@ def when(eta, now, zone, lang) -> str | None:
     return f"{clock:%H:%M}" if clock.date() == today else f"{clock:%d.%m.%Y %H:%M}"
 
 
-def race_email(template, s, comp, race, me, eta, now: dt.datetime, base_url, soon=False):
+def race_email(template, s, comp, race, me, eta, now: dt.datetime, base_url, soon=False, several=False):
+    """`several`: this person follows more than one athlete, so the subject starts with the name."""
     lang, name = s["lang"], s["name"]
     t = words(lang)
     result = template.startswith("result")
@@ -217,6 +218,7 @@ def race_email(template, s, comp, race, me, eta, now: dt.datetime, base_url, soo
     v = dict(name=name, race=race.number, heat=race.heat, lane=me.lane or "?", distance=race.distance,
              round=round_name(race.round, lang), outcome=outcome)
     subject = t["s_heat_soon" if template == "heat" and soon else f"s_{template}"].format(**v)
+    subject = f"{name}: {subject}" if several else subject[0].upper() + subject[1:]
 
     lines = [t[f"i_{template}"].format(**v)]
     if soon:

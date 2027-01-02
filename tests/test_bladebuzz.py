@@ -103,28 +103,45 @@ def test_whole_day_for_one_skater(world):
     assert world.step() == []
     world.source.posted = 3
     (to, subject, body), = world.step()
-    assert (to, subject) == ("a@example.com", "ALPHA Asha: heat 1, lane 2, Heats, 500 m")
+    assert (to, subject) == ("a@example.com", "Heat 1, lane 2, Heats, 500 m")
     assert "BRAVO Bela (Bib 2)" in body and "Event: 1\n" in body and "Category: JUNIOR E GIRLS, Heats, 500 m" in body and "not responsible for a missed race" in body
     assert world.step() == []  # only once
     world.source.lanes = {(1, 901): 1, (1, 902): 2}
-    assert world.step()[0][1] == "ALPHA Asha: heat 1, lane 1 (CHANGED), Heats, 500 m"
+    assert world.step()[0][1] == "Heat 1, lane 1 (CHANGED), Heats, 500 m"
     world.now = START - dt.timedelta(minutes=16)
     assert world.step(0) == []
-    assert world.step(1)[0][1] == "ALPHA Asha: heat 1, lane 1. Wear your skates! Heats, 500 m"
+    assert world.step(1)[0][1] == "Heat 1, lane 1. Wear your skates! Heats, 500 m"
     assert world.step(1) == []
     world.now = START + dt.timedelta(minutes=5)
     world.source.finished = 1
     assert world.step() == []  # wait until the result stays the same
     subject, body = world.step()[0][1:]
-    assert subject == "ALPHA Asha: heat 1, lane 1. Result: place 1, Heats, 500 m" and "Time: 55.100" in body and "Next round: Final" in body
+    assert subject == "Heat 1, lane 1. Result: place 1, Heats, 500 m" and "Time: 55.100" in body and "Next round: Final" in body
     world.source.posted, world.now = 6, START + dt.timedelta(minutes=30)
     subject, body = world.step()[0][1:]  # close already: heat and skates in one email
-    assert subject.startswith("ALPHA Asha: heat 1, lane 2. Wear your skates! Final A") and world.step() == []
+    assert subject.startswith("Heat 1, lane 2. Wear your skates! Final A") and world.step() == []
 
 
 def test_coach_follows_a_young_athlete_without_the_parent_tick(world):
     assert world.signup(role="coach", minor_consent=None).status_code == 200
     assert world.row("SELECT role FROM signups WHERE active")[0] == "coach"
+
+
+def test_name_leads_the_subject_when_following_two_athletes(world):
+    page = world.signup()
+    me = re.search(r"me=([\w-]+)", page.text)[1]
+    world.signup(who="903|JUNIOR E GIRLS", me=me)
+    world.post()
+    world.signup(email="b@example.com")
+    world.source.posted = 3
+    assert sorted(m[:2] for m in world.step()) == [
+        ("a@example.com", "ALPHA Asha: heat 1, lane 2, Heats, 500 m"),
+        ("a@example.com", "CHARLIE Chand: heat 2, lane 1, Heats, 500 m"),
+        ("b@example.com", "Heat 1, lane 2, Heats, 500 m")]
+    with world.db.open() as c:
+        c.execute("DELETE FROM signups WHERE email='a@example.com' AND skater_id=903")
+    world.source.lanes = {(1, 901): 1, (1, 902): 2}
+    assert "Heat 1, lane 1 (CHANGED), Heats, 500 m" in [m[1] for m in world.step() if m[0] == "a@example.com"]
 
 
 def test_old_results_are_not_sent_after_a_late_signup(world):
@@ -254,7 +271,7 @@ def test_stop_link_needs_the_button(world):
 def test_hindi(world):
     world.signup(lang="hi")
     world.source.posted = 3
-    assert world.step()[0][1] == "ALPHA Asha: हीट 1, लेन 2, हीट्स, 500 m"
+    assert world.step()[0][1] == "हीट 1, लेन 2, हीट्स, 500 m"
     assert messages.TEXT["en"].keys() == messages.TEXT["hi"].keys()
     for key, text in messages.TEXT["en"].items():
         if isinstance(text, str):
